@@ -1,20 +1,26 @@
 # GrassShader
 
-Real grass blades on Old Berk (School of Dragons, SoDOff), as a BepInEx mod: they grow wherever the game's own ground
-is painted as grass, and never on the paths. On all six of Old Berk's path grounds: `BerkPathTop` (the village's upper
-level), `BerkPathPlaza`, `BerkPathMiddle`, `BerkPathSide`, `BerkBottom` and the far island's `BerkPathBGIsland`. They share
-one material and mask. And on the Great Hall's terraces, which are part of a cliff model (`BerkRockCliffs03`): one of its
-two materials is grass all over, without a mask. The green on the other cliff tops and ledges is that same material; those
-models only need adding to `Grass.Models`.
+Real grass blades for School of Dragons (SoDOff), as a BepInEx mod: they grow wherever the game's own ground is painted as
+grass, and never on the paths.
+
+The ground is found by its texture, not by name: every model in the loaded zone that wears `BerkGrass`. In Old Berk that's
+37: the six path grounds, the Great Hall's terraces, the cliff ledges, both towers' rocks, the mountain top, the sea stacks
+and the islands all around. At least 23 of the game's 247 maps use the texture (the School, the Training Academy, the Lookout,
+Berk's docks and farm, some race tracks); checked so far: Old Berk, the School, the Training Academy. Other grass textures
+(New Berk's `BerkNewGrass`, Dragon's Edge's `DEGrass`, ...) stay bare. MapModels' `preview/assets` shows which map uses which.
 
 The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/unity-geometry-grass-shader) (public domain),
 changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
 
-- **Where**: the ground material's blend mask (`_BlendMap`, red = path) is read the other way round. Grass gets thinner and
-  shorter over mask values 0.25 to 0.85 instead of ending at a line. Nothing grows on steep ground,
+- **Where**: ground with paths has a blend mask (`_BlendMap`, red = path), which is read the other way round; on the mountain
+  top the grass is the painted-on texture, so there red is grass. Ground without a mask is grass all over (the ledges: one
+  material of a cliff model). Grass gets thinner and shorter over mask values 0.25 to 0.85 instead of ending at a line. Nothing grows on steep ground,
   or through what lies on it: stones, stairs, rocks and houses are drawn once from straight above into a map of the free
   height over the ground, and a blade needs about twice its own height. What quests put in the scene counts too
-  (`_QuestObjects`: the dragon's burrow by the Great Hall), if it's there when the zone loads.
+  (`_QuestObjects`: the dragon's burrow by the Great Hall), if it's there when the zone loads or when the grass around it is made.
+- **Around you**: the ground is divided into 16 m cubes, and a cube's grass is made when a camera comes within 12 m of seeing
+  it (about 1.5 ms each, at most a few a frame) and dropped 20 s after the last one left. Old Berk has 12,600 cubes, nearly
+  all on the islands; around the player it's 100 to 250, about 25 MB.
 - **Colour and light**: a blade takes the ground texture's colour and the ground's lightmap at its foot, so it sits in the
   same baked sun and shadow; shadows of moving things (dragons) are taken off the way the game's ground does it. Darker
   at the foot, light and dark patches some metres across, a few dry blades.
@@ -55,11 +61,16 @@ That table is from when only `BerkPathTop` had grass. Everything at 200 blades p
 screen, 8 to 10 ms looking up at the Great Hall (it was 14 ms before the depth pass stopped at thin blades and the blades
 carried less data). Nearly all of it goes with the number of blades; the screen's size matters much less.
 
+The ledges, measured the same way against the paths and the Great Hall alone: 0 to 1 ms more in the village, 6 ms on a tower's
+rock (nearly nothing before), 7 ms on an island's slope. In the School: 6 ms by the shops, 10 ms by the pond's meadow.
+
 "Without" moves between rows because the laptop slows its graphics chip down as it warms up; compare within a row.
 
 ## Known gaps
 
 - The ground is cut as finely far away as close by, and the blades that aren't wanted there are thrown away again.
+- Ground that isn't part of a static batch, or whose collider is another model, gets no grass.
+- In shallow water the blades stand in it like reeds (the School's pond).
 - No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
   light), and blades cast no shadows.
 
@@ -78,13 +89,16 @@ Ubuntu: WaterShader's `UNITY-LINUX.md`. The test spot is the `grass-test` scenar
 
 ## Code
 
-- `Mod/Grass.cs`: finds the ground, makes its material, draws the chunks for each game camera; install/undo.
-- `Mod/Patches.cs`: cuts the ground mesh into even pieces (at most 2 m) in 16 m chunks. The visible mesh is part of a
-  static batch and can't be read, so the shape comes from the MeshCollider's mesh.
-- `Mod/Space.cs` (with `SpaceAbove.shader`): the map of the free height over the ground.
+- `Mod/Grass.cs`: finds the ground, makes its material, makes the cubes' grass and draws it for each game camera; install/undo.
+- `Mod/Patches.cs`: cuts one cube of the ground mesh into even pieces (at most 2 m), with buffers it reuses: garbage made
+  while flying cost a 70 ms stop every few seconds. The visible mesh is part of a static batch and can't be read, so the
+  shape comes from the MeshCollider's mesh.
+- `Mod/Space.cs` (with `SpaceAbove.shader`): the map of the free height over a cube's ground.
 - `Mod/Wind.cs`: the noise texture for gusts and colour patches. `Mod/Settings.cs`: the settings.
 - `unity/Assets/GrassShader/`: `CustomTessellation.cginc` (how finely each piece is cut; drops the ones that can't show),
   `GeometryGrass.cginc` (the blades), `GeometryGrass.shader` (the colour pass and the depth pass).
+
+To measure somewhere the camera isn't, call `Grass.Prepare(position)` first (`sod eval`): it makes all the grass around there.
 
 Two things to know when changing it: `Graphics.DrawMesh` from `Camera.onPreCull` lasts for that one render of the camera;
 and cameras other mods render by hand (WaterShader's reflection) are disabled ones, which is how they're left out.

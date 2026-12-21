@@ -5,7 +5,7 @@ using BepInEx.Logging;
 namespace SoDMods.GrassShader;
 
 /// <summary>
-/// Grass blades on Old Berk's ground, where the game's own mask says grass. The shader (unity/Assets/GrassShader,
+/// Grass blades on ground with the game's grass texture, where its own mask says grass. The shader (unity/Assets/GrassShader,
 /// compiled into bundle/grassshader by build-bundle.sh and embedded in this DLL) grows them on the GPU from the
 /// ground's mesh. See <see cref="Grass"/>.
 /// </summary>

@@ -8,11 +8,12 @@ internal static class Settings
 {
     internal static ConfigEntry<float> Density, Height, Thickness, DrawDistance, Wind;
     internal static ConfigEntry<bool> GroundImage;
+    private const float Highest = 0.8f;
 
     internal static void Bind(ConfigFile cfg)
     {
         Density = Range(cfg, "Density", 60f, 1f, 200f, "Blades per square metre (more is slower)");
-        Height = Range(cfg, "Height", 0.25f, 0.05f, 0.8f, "How tall the grass is (metres)");
+        Height = Range(cfg, "Height", 0.25f, 0.05f, Highest, "How tall the grass is (metres)");
         Thickness = Range(cfg, "Thickness", 2.2f, 0.5f, 10f, "How wide each blade is (centimetres)");
         DrawDistance = Range(cfg, "Draw distance", 30f, 10f, 120f, "How far away grass is still drawn (metres; further is slower)");
         Wind = Range(cfg, "Wind", 0.5f, 0f, 2f, "How much the grass moves");
@@ -35,4 +36,5 @@ internal static class Settings
 
     /// <summary>The farthest a blade gets from its root (m): the tallest one, bent over.</summary>
     internal static float Reach => Height.Value * 2f;
+    internal const float HighestReach = Highest * 2f;
 }
