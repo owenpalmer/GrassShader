@@ -14,6 +14,10 @@ changed for this game: the graphics card cuts the ground into small triangles an
   same baked sun and shadow; shadows of moving things (dragons) are taken off the way the game's ground does it. Darker
   at the foot, light and dark patches some metres across, a few dry blades.
 - **Distance**: from a third of the draw distance, blades thin out one by one; they stay at least a pixel wide.
+- **Depth**: the blades are in the camera's depth texture, for the water and effects that read it. With anti-aliasing
+  (the game's default is 2x MSAA) a blade is only put in where it covers a whole pixel: at its edges the pixel is part
+  water, and the water would take the blade's depth for its own bottom, turn clear and show the sky under the horizon,
+  as bright dots around the tips. At 2x, about 85% of the grass's pixels stay in.
 
 It changes only what's drawn. Nothing is added to the scene, and the game's ground stays as it is (hiding its grass image is
 a property on the renderer, taken off again).
@@ -43,7 +47,6 @@ grass in turn, median of 9; differences under about 0.5 ms are noise):
 
 ## Known gaps
 
-- Against water, tall blades get bright dots around their tips (seen with the game's own water).
 - The ground is cut as finely far away as close by, and the blades that aren't wanted there are thrown away again.
 - No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
   light), and blades cast no shadows.

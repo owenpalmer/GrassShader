@@ -26,6 +26,8 @@ struct geometryOutput
         float3 light : TEXCOORD1;    // the ground's lightmap
         float4 screen : TEXCOORD2;   // for the sun's screen-space shadows
         UNITY_FOG_COORDS(3)
+    #else
+        noperspective float2 inside : TEXCOORD0;    // how far inside the blade's two edges, 0 on them
     #endif
 };
 
@@ -41,7 +43,7 @@ uint3 pcg3d(uint3 v)
 }
 float3 To01(uint3 h) { return (h >> 8) / 16777216.0; }
 
-void Emit(inout TriangleStream<geometryOutput> stream, float3 world, float t, float3 color, float3 light)
+void Emit(inout TriangleStream<geometryOutput> stream, float3 world, float2 inside, float t, float3 color, float3 light)
 {
     geometryOutput o;
     o.pos = UnityWorldToClipPos(world);
@@ -50,6 +52,8 @@ void Emit(inout TriangleStream<geometryOutput> stream, float3 world, float t, fl
         o.light = light;
         o.screen = ComputeScreenPos(o.pos);
         UNITY_TRANSFER_FOG(o, o.pos);
+    #else
+        o.inside = inside;
     #endif
     stream.Append(o);
 }
@@ -115,9 +119,9 @@ void geo(triangle vertexOutput IN[3], inout TriangleStream<geometryOutput> strea
     {
         float t = i / (float)segments;
         float3 at = root + float3(0, height * t, 0) + lean * pow(t, _BladeCurve) - float3(0, drop * t * t, 0);
-        float3 half_ = side * width * 0.5 * (1 - t * t);
-        Emit(stream, at - half_, t, color, light);
-        Emit(stream, at + half_, t, color, light);
+        float wide = width * (1 - t * t);
+        Emit(stream, at - side * wide * 0.5, float2(0, wide), t, color, light);
+        Emit(stream, at + side * wide * 0.5, float2(wide, 0), t, color, light);
     }
-    Emit(stream, root + float3(0, height - drop, 0) + lean, 1, color, light);
+    Emit(stream, root + float3(0, height - drop, 0) + lean, 0, 1, color, light);
 }

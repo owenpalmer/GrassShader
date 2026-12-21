@@ -88,6 +88,9 @@ Shader "GrassShader/Geometry Grass"
 
         // Puts the blades in the camera's depth texture, which the water, ambient occlusion and the sun's shadows read.
         // The mod draws the grass with shadow casting off, so this never runs for a shadow map.
+        // With MSAA on screen, a pixel at a blade's edge is part blade, part water, but the depth texture has one depth
+        // for it. If that's the blade's, the water takes itself for a few centimetres deep there and turns clear, and
+        // the sky below the horizon shines through as bright dots. So a blade is only put in where it fills the pixel.
         Pass
         {
             Tags { "LightMode" = "ShadowCaster" }
@@ -104,7 +107,14 @@ Shader "GrassShader/Geometry Grass"
             #define DEPTH_ONLY
             #include "GeometryGrass.cginc"
 
-            fixed4 frag(geometryOutput i) : SV_Target { return 0; }
+            float _GrassSampleReach;    // how far MSAA's samples are from the middle of a pixel, in pixels; 0: no MSAA (set per camera)
+
+            fixed4 frag(geometryOutput i) : SV_Target
+            {
+                float2 left = i.inside - _GrassSampleReach * fwidth(i.inside);
+                if (_GrassSampleReach > 0) clip(min(left.x, left.y));
+                return 0;
+            }
             ENDCG
         }
     }

@@ -22,6 +22,7 @@ public static class Grass
     private const string BundleName = "grassshader", ShaderName = "GrassShader/Geometry Grass", SpaceShaderName = "GrassShader/Space Above",
         GroundShader = "JS Games/Terrain Bumped";
     private const string UndoKey = "GrassShader.undo";
+    private static readonly int SampleReach = Shader.PropertyToID("_GrassSampleReach");
 
     /// <summary>The ground models that get grass (all of Old Berk's paths share one material and mask).</summary>
     private static readonly string[] Models = { "BerkPathTop" };
@@ -228,6 +229,10 @@ public static class Grass
         }
         // cameras other mods render by hand (reflections, masks) are disabled ones
         if (Paused || fields.Count == 0 || !cam.isActiveAndEnabled || cam.cameraType != CameraType.Game || cam.orthographic) return;
+        // The game's camera draws straight to the screen, which has the quality setting's MSAA (whatever allowMSAA says).
+        // D3D11's sample positions: 2x is a quarter pixel off the middle, 4x up to 3/8, 8x 7/16.
+        int samples = cam.targetTexture != null ? cam.targetTexture.antiAliasing : QualitySettings.antiAliasing;
+        Shader.SetGlobalFloat(SampleReach, samples <= 1 ? 0 : samples == 2 ? 0.25f : samples == 4 ? 0.375f : 0.4375f);
         // DrawMesh from here lasts for this one render of the camera
         Vector3 eye = cam.transform.position;
         float far = Settings.DrawDistance.Value, reach = Settings.Reach;
