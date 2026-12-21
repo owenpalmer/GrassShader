@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 namespace SoDMods.GrassShader;
 
 /// <summary>
-/// Finds the ground that wears the game's grass texture (<see cref="GrassTexture"/>), in whatever zone is loaded, and draws
+/// Finds the ground that wears the game's grass texture (<see cref="GrassTextures"/>), in whatever zone is loaded, and draws
 /// grass on it. The game's ground itself isn't touched: its renderer is part of a static batch, so the shape comes from its
 /// MeshCollider's mesh, and the textures, mask and lightmap from its renderer. The grass is made cube by cube when a camera
 /// gets near, and dropped a while after it has gone. Every frame, before a game camera culls, the cubes near it are drawn
@@ -22,9 +22,10 @@ namespace SoDMods.GrassShader;
 public static class Grass
 {
     private const string BundleName = "grassshader", ShaderName = "GrassShader/Geometry Grass", SpaceShaderName = "GrassShader/Space Above";
-    /// <summary>The picture of grass on the game's ground. Two kinds of material have it: all grass, or painted with a
-    /// second texture, with a blend map that says which is where (0: _MainTex, red: _SecondaryTex).</summary>
-    private const string GrassTexture = "BerkGrass";
+    /// <summary>The pictures of grass on the game's ground (Old Berk's, which the School and others share, and New Berk's).
+    /// Two kinds of material have one: all grass, or painted with a second texture, with a blend map that says which is
+    /// where (0: _MainTex, red: _SecondaryTex).</summary>
+    private static readonly string[] GrassTextures = { "BerkGrass", "BerkNewGrass01" };
     private const float Ahead = 12f;            // metres further than they're drawn that cubes are made
     private const float KeepFor = 20f;          // seconds a cube stays after it was last near
     private const double Budget = 1.5;          // milliseconds a frame for making them
@@ -160,7 +161,7 @@ public static class Grass
         mask = null;
         painted = false;
         if (m == null || m.shader == null) return false;
-        bool Is(string property) => m.HasProperty(property) && m.GetTexture(property) is { } t && t.name == GrassTexture;
+        bool Is(string property) => m.HasProperty(property) && m.GetTexture(property) is { } t && GrassTextures.Contains(t.name);
         mask = m.HasProperty("_BlendMap") ? m.GetTexture("_BlendMap") : null;
         painted = mask != null && Is("_SecondaryTex");
         image = painted ? "_SecondaryTex" : "_MainTex";

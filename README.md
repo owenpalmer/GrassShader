@@ -3,11 +3,15 @@
 Real grass blades for School of Dragons (SoDOff), as a BepInEx mod: they grow wherever the game's own ground is painted as
 grass, and never on the paths.
 
-The ground is found by its texture, not by name: every model in the loaded zone that wears `BerkGrass`. In Old Berk that's
-37: the six path grounds, the Great Hall's terraces, the cliff ledges, both towers' rocks, the mountain top, the sea stacks
-and the islands all around. At least 23 of the game's 247 maps use the texture (the School, the Training Academy, the Lookout,
-Berk's docks and farm, some race tracks); checked so far: Old Berk, the School, the Training Academy. Other grass textures
-(New Berk's `BerkNewGrass`, Dragon's Edge's `DEGrass`, ...) stay bare. MapModels' `preview/assets` shows which map uses which.
+The ground is found by its texture, not by name: every model in the loaded zone that wears one of `Grass.GrassTextures`.
+
+- `BerkGrass`, in at least 23 of the game's 247 maps: Old Berk (37 models: the paths, the Great Hall's terraces, the cliff
+  ledges, both towers' rocks, the mountain top, the sea stacks and the islands all around), the School, the Training Academy,
+  the Lookout, Berk's docks and farm, some race tracks. Checked so far: Old Berk, the School, the Training Academy.
+- `BerkNewGrass01`: New Berk, all of it (33 grounds). It has two path masks of its own that work like Old Berk's.
+
+Other grass textures (Dragon's Edge's `DEGrass`, ...) stay bare; adding one is adding its name, if its mask is painted the same
+way. MapModels' `preview/assets` shows which map uses which. The Hidden World has no grass ground, only ready-made blue tufts.
 
 The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/unity-geometry-grass-shader) (public domain),
 changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
@@ -62,7 +66,8 @@ screen, 8 to 10 ms looking up at the Great Hall (it was 14 ms before the depth p
 carried less data). Nearly all of it goes with the number of blades; the screen's size matters much less.
 
 The ledges, measured the same way against the paths and the Great Hall alone: 0 to 1 ms more in the village, 6 ms on a tower's
-rock (nearly nothing before), 7 ms on an island's slope. In the School: 6 ms by the shops, 10 ms by the pond's meadow.
+rock (nearly nothing before), 7 ms on an island's slope. In the School: 6 ms by the shops, 10 ms by the pond's meadow. In New Berk:
+11 ms at `grass-newberk`, 10 ms by the skull house, 8 ms on the stage's meadow, 4 ms flying over the plaza.
 
 "Without" moves between rows because the laptop slows its graphics chip down as it warms up; compare within a row.
 
@@ -85,7 +90,8 @@ sod reload GrassShader       # rebuild the plugin and swap it into the running g
 ```
 
 `build-bundle.sh` works as in WaterShader (a windowed Unity editor kept open as a build server); setting up Unity on
-Ubuntu: WaterShader's `UNITY-LINUX.md`. The test spot is the `grass-test` scenario (`sod go grass-test`).
+Ubuntu: WaterShader's `UNITY-LINUX.md`. The test spots are the scenarios `grass-test` (Old Berk),
+`grass-sea` (blades against water) and `grass-newberk` (`sod go NAME`).
 
 ## Code
 
