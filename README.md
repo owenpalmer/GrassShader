@@ -1,0 +1,68 @@
+# GrassShader
+
+Real grass blades on Old Berk (School of Dragons, SoDOff), as a BepInEx mod: they grow wherever the game's own ground
+is painted as grass, and never on the paths. So far on one ground model, `BerkPathTop` (the village's upper level).
+
+The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/unity-geometry-grass-shader) (public domain),
+changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
+
+- **Where**: the ground material's blend mask (`_BlendMap`, red = path) is read the other way round. Grass gets thinner and
+  shorter over mask values 0.25 to 0.85 instead of ending at a line. Nothing grows on steep ground.
+- **Colour and light**: a blade takes the ground texture's colour and the ground's lightmap at its foot, so it sits in the
+  same baked sun and shadow; shadows of moving things (dragons) are taken off the way the game's ground does it. Darker
+  at the foot, light and dark patches some metres across, a few dry blades.
+- **Distance**: from a third of the draw distance, blades thin out one by one; they stay at least a pixel wide.
+
+It changes only what's drawn. The game's ground isn't touched, and nothing is added to the scene.
+
+## Settings (Mods tab, live)
+
+Density (blades per square metre), height, draw distance, wind. The mod's switch turns it all off and on.
+
+## Frame time
+
+At `grass-test`, on the laptop's Intel Iris Xe through DXVK, game camera only (20 renders in a row, with and without
+grass in turn, median of 9; differences under about 0.5 ms are noise):
+
+| Blades per m2 | Draw distance | Screen | Without | With | Grass |
+|---|---|---|---|---|---|
+| 12 | 30 m | 960x600 | 4.6 ms | 5.0 ms | +0.4 ms |
+| **60** (default) | **30 m** | 960x600 | 8.5 ms | 9.8 ms | +1.3 ms |
+| 120 | 60 m | 960x600 | 7.8 ms | 10.2 ms | +2.5 ms |
+| 200 | 60 m | 960x600 | 7.6 ms | 11.2 ms | +3.6 ms |
+| 60 | 30 m | 1920x1200 | 21.7 ms | 22.5 ms | +0.8 ms |
+
+"Without" moves between rows because the laptop slows its graphics chip down as it warms up; compare within a row.
+
+## Known gaps
+
+- Grass pokes through things lying on the ground: the stepping stones by Stoick's house, the feet of stairs and houses.
+- No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
+  light), and blades cast no shadows.
+- `BerkPathPlaza`, `BerkPathMiddle`, `BerkPathSide`, `BerkBottom` and `BerkPathBGIsland` share the material and mask; they
+  only need adding to `Grass.Models`.
+
+## Building
+
+The game can't compile shaders: it ships as an AssetBundle compiled by Unity 2021.3.16f1 (the game's version) and embedded
+in the DLL. `bundle/grassshader` is committed, so building the plugin needs no Unity. To change the shader:
+
+```bash
+./build-bundle.sh            # compile unity/Assets/GrassShader/GeometryGrass.shader into bundle/grassshader
+sod reload GrassShader       # rebuild the plugin and swap it into the running game
+```
+
+`build-bundle.sh` works as in WaterShader (a windowed Unity editor kept open as a build server); setting up Unity on
+Ubuntu: WaterShader's `UNITY-LINUX.md`. The test spot is the `grass-test` scenario (`sod go grass-test`).
+
+## Code
+
+- `Mod/Grass.cs`: finds the ground, makes its material, draws the chunks for each game camera; install/undo.
+- `Mod/Patches.cs`: cuts the ground mesh into even pieces (at most 2 m) in 16 m chunks. The visible mesh is part of a
+  static batch and can't be read, so the shape comes from the MeshCollider's mesh.
+- `Mod/Wind.cs`: the noise texture for gusts and colour patches. `Mod/Settings.cs`: the settings.
+- `unity/Assets/GrassShader/`: `CustomTessellation.cginc` (how finely each piece is cut; drops the ones that can't show),
+  `GeometryGrass.cginc` (the blades), `GeometryGrass.shader` (the colour pass and the depth pass).
+
+Two things to know when changing it: `Graphics.DrawMesh` from `Camera.onPreCull` lasts for that one render of the camera;
+and cameras other mods render by hand (WaterShader's reflection) are disabled ones, which is how they're left out.

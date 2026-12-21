@@ -1,0 +1,33 @@
+<Project>
+  <!-- Build settings. Against your own game: dotnet build -c Release -p:GameDir="<game folder>" -p:BepInExDir="<game folder>/BepInEx"
+       (the game folder has DOMain.exe in it). The defaults are the SoDOff modding workspace's. -->
+  <PropertyGroup>
+    <SoDRoot Condition="'$(SoDRoot)' == ''">/mnt/shared/SoDOff</SoDRoot>
+    <GameDir Condition="'$(GameDir)' == ''">$(SoDRoot)/client/School of Dragons</GameDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(SoDRoot)/client-dev/School of Dragons/BepInEx</BepInExDir>
+    <GameManaged>$(GameDir)/DOMain_Data/Managed</GameManaged>
+    <BepInExCore>$(BepInExDir)/core</BepInExCore>
+    <!-- Unity 2021.3 Mono runs .NET Framework 4.x assemblies -->
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lets the .NET SDK on Linux compile against .NET Framework 4.7.2 -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Game + Unity + BepInEx assemblies, referenced in place (never copied to the output) -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(GameManaged)/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManaged)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(GameManaged)/UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)/BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExCore)/0Harmony.dll" Private="false" />
+    <Reference Include="Mono.Cecil" HintPath="$(BepInExCore)/Mono.Cecil.dll" Private="false" />
+  </ItemGroup>
+</Project>

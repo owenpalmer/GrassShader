@@ -1,0 +1,33 @@
+using BepInEx.Configuration;
+using UnityEngine;
+
+namespace SoDMods.GrassShader;
+
+/// <summary>The settings (they show in the Mods tab and apply while you drag), and pushing them into a material.</summary>
+internal static class Settings
+{
+    internal static ConfigEntry<float> Density, Height, DrawDistance, Wind;
+
+    internal static void Bind(ConfigFile cfg)
+    {
+        Density = Range(cfg, "Density", 60f, 1f, 200f, "Blades per square metre (more is slower)");
+        Height = Range(cfg, "Height", 0.25f, 0.05f, 0.8f, "How tall the grass is (metres)");
+        DrawDistance = Range(cfg, "Draw distance", 30f, 10f, 120f, "How far away grass is still drawn (metres; further is slower)");
+        Wind = Range(cfg, "Wind", 0.5f, 0f, 2f, "How much the grass moves");
+    }
+
+    private static ConfigEntry<float> Range(ConfigFile cfg, string key, float value, float min, float max, string what) =>
+        cfg.Bind("Grass", key, value, new ConfigDescription(what, new AcceptableValueRange<float>(min, max)));
+
+    internal static void Push(Material m)
+    {
+        m.SetFloat("_Density", Density.Value);
+        m.SetFloat("_BladeHeight", Height.Value);
+        m.SetFloat("_DrawDistance", DrawDistance.Value);
+        m.SetFloat("_WindStrength", Wind.Value);
+        m.SetFloat("_Reach", Reach);
+    }
+
+    /// <summary>The farthest a blade gets from its root (m): the tallest one, bent over.</summary>
+    internal static float Reach => Height.Value * 2f;
+}

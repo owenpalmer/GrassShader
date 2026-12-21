@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GrassShader</AssemblyName>
+    <RootNamespace>SoDMods.GrassShader</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Real grass blades on Old Berk, wherever the ground is painted as grass</Description>
+  </PropertyGroup>
+
+  <!-- unity/ is the Unity project that compiles the shader (build-bundle.sh); its editor scripts aren't plugin code -->
+  <ItemGroup>
+    <Compile Remove="unity/**" />
+    <None Remove="unity/**" />
+  </ItemGroup>
+
+  <!-- The compiled shader (an AssetBundle made by build-bundle.sh) travels inside the DLL -->
+  <ItemGroup>
+    <EmbeddedResource Include="bundle/grassshader" LogicalName="grassshader" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine.AssetBundleModule" HintPath="$(GameManaged)/UnityEngine.AssetBundleModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(GameManaged)/UnityEngine.PhysicsModule.dll" Private="false" />
+  </ItemGroup>
+</Project>
