@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 namespace SoDMods.GrassShader;
 
 /// <summary>
-/// Finds the game's painted ground (<see cref="Models"/>) and draws grass on it. The game's ground itself isn't touched:
+/// Finds the game's grassy ground (<see cref="Models"/>) and draws grass on it. The game's ground itself isn't touched:
 /// its renderer is part of a static batch, so the shape comes from its MeshCollider's mesh, and the textures, mask and
 /// lightmap from its renderer. Every frame, before a game camera culls, the chunks near it are drawn for that camera
 /// only (Graphics.DrawMesh): nothing is added to the scene, and cameras that other mods render by hand (WaterShader's
@@ -20,16 +20,19 @@ namespace SoDMods.GrassShader;
 public static class Grass
 {
     private const string BundleName = "grassshader", ShaderName = "GrassShader/Geometry Grass", SpaceShaderName = "GrassShader/Space Above",
-        GroundShader = "JS Games/Terrain Bumped";
+        PaintedGround = "JS Games/Terrain Bumped", PlainGrass = "BerkGrass";
     private const string UndoKey = "GrassShader.undo";
     private static readonly int SampleReach = Shader.PropertyToID("_GrassSampleReach");
 
-    /// <summary>The ground models that get grass (all of Old Berk's paths share one material and mask).</summary>
-    private static readonly string[] Models = { "BerkPathTop" };
+    /// <summary>The ground models that get grass: Old Berk's paths, which share one material and mask, and the cliff the
+    /// Great Hall stands on, whose terraces are a material of their own that's all grass.</summary>
+    private static readonly string[] Models =
+        { "BerkPathTop", "BerkPathPlaza", "BerkPathMiddle", "BerkPathSide", "BerkBottom", "BerkPathBGIsland", "BerkRockCliffs03" };
 
     private sealed class Field
     {
         internal Renderer Ground;
+        internal int Slot;              // which of its materials is the grassy one
         internal Matrix4x4 ToWorld;
         internal Material Material;
         internal List<Mesh> Chunks;
@@ -109,32 +112,36 @@ public static class Grass
         foreach (MeshRenderer r in UnityEngine.Object.FindObjectsOfType<MeshRenderer>())
         {
             if (!Models.Contains(r.name) || fields.Any(f => f.Ground == r)) continue;
-            Material ground = r.sharedMaterials.FirstOrDefault(m => m != null && m.shader != null && m.shader.name == GroundShader);
+            int slot = Array.FindIndex(r.sharedMaterials, Grassy);
             var collider = r.GetComponent<MeshCollider>();
-            if (ground == null || collider == null || collider.sharedMesh == null || !collider.sharedMesh.isReadable) continue;
+            if (slot < 0 || collider == null || collider.sharedMesh == null || !collider.sharedMesh.isReadable || slot >= collider.sharedMesh.subMeshCount) continue;
             if (r.lightmapIndex < 0 || r.lightmapIndex >= LightmapSettings.lightmaps.Length) continue;
-            fields.Add(Grow(r, ground, collider.sharedMesh));
-            Plugin.Log.LogInfo("grass on " + State);
+            Field f = Grow(r, slot, collider.sharedMesh);
+            fields.Add(f);
+            Plugin.Log.LogInfo($"grass on {r.name}: {f.Pieces} pieces in {f.Chunks.Count} chunks");
         }
         foreach (Field f in fields) KeepClear(f);
         return State;
     }
 
-    private static Field Grow(MeshRenderer r, Material ground, Mesh shape)
+    private static bool Grassy(Material m) => m != null && m.shader != null && (m.shader.name == PaintedGround || m.name.StartsWith(PlainGrass));
+
+    private static Field Grow(MeshRenderer r, int slot, Mesh shape)
     {
+        Material ground = r.sharedMaterials[slot];
         var m = new Material(shader) { name = "GrassShader " + r.name, hideFlags = HideFlags.DontSave };
         m.SetTexture("_GroundTexture", ground.GetTexture("_MainTex"));
         m.SetTextureScale("_GroundTexture", ground.GetTextureScale("_MainTex"));
         m.SetTextureOffset("_GroundTexture", ground.GetTextureOffset("_MainTex"));
-        m.SetTexture("_GrassMask", ground.GetTexture("_BlendMap"));
+        m.SetTexture("_GrassMask", ground.HasProperty("_BlendMap") ? ground.GetTexture("_BlendMap") : Texture2D.blackTexture);   // black: all grass
         Texture2D lightmap = LightmapSettings.lightmaps[r.lightmapIndex].lightmapColor;
         m.SetTexture("_GroundLightmap", lightmap);
         m.SetVector("_GroundLightmapST", r.lightmapScaleOffset);
         // how Unity packs lightmaps, by format: DXT5 is RGBM (up to 5 in gamma space), DXT1 is half brightness
         m.SetFloat("_LightmapRange", lightmap.format == TextureFormat.DXT5 ? 5 : 0);
         m.SetTexture("_WindDistortionMap", noise);
-        var f = new Field { Ground = r, ToWorld = r.transform.localToWorldMatrix, Material = m, Plain = Average(ground.GetTexture("_MainTex")) };
-        f.Chunks = Patches.Cut(shape, out f.Pieces);
+        var f = new Field { Ground = r, Slot = slot, ToWorld = r.transform.localToWorldMatrix, Material = m, Plain = Average(ground.GetTexture("_MainTex")) };
+        f.Chunks = Patches.Cut(shape, slot, out f.Pieces);
         f.Bounds = f.Chunks.Select(c => World(c.bounds, f.ToWorld)).ToList();
         Apply(f);
         return f;
@@ -148,23 +155,23 @@ public static class Grass
     }
 
     /// <summary>
-    /// The ground's grass image, or one plain colour in its place. Only on this renderer (a property block): the game's
-    /// material is shared with ground that has no blades yet. The blades keep taking their colour from the image.
+    /// The ground's grass image, or one plain colour in its place. A property block on the renderer (for this
+    /// material only), so the game's material stays as it is. The blades keep taking their colour from the image.
     /// </summary>
     private static void ShowImage(Field f, bool show)
     {
         if (f.Ground == null || show == (f.Before == null)) return;
         if (show)
         {
-            f.Ground.SetPropertyBlock(f.Before.isEmpty ? null : f.Before);
+            f.Ground.SetPropertyBlock(f.Before.isEmpty ? null : f.Before, f.Slot);
             f.Before = null;
             return;
         }
-        f.Ground.GetPropertyBlock(f.Before = new MaterialPropertyBlock());
+        f.Ground.GetPropertyBlock(f.Before = new MaterialPropertyBlock(), f.Slot);
         var plain = new MaterialPropertyBlock();
-        f.Ground.GetPropertyBlock(plain);
+        f.Ground.GetPropertyBlock(plain, f.Slot);
         plain.SetTexture("_MainTex", f.Plain);
-        f.Ground.SetPropertyBlock(plain);
+        f.Ground.SetPropertyBlock(plain, f.Slot);
     }
 
     /// <summary>A texture's average colour, as a texture (from its smallest mip: the game's can't be read).</summary>
@@ -190,7 +197,7 @@ public static class Grass
         Release(f.Space);
         Bounds all = f.Bounds[0];
         foreach (Bounds b in f.Bounds) all.Encapsulate(b);
-        f.Space = Space.Map(spaceShader, f.Chunks, f.ToWorld, all, standing, out Vector4 rect);
+        f.Space = Space.Map(spaceShader, f.Chunks, f.ToWorld, all, standing, f.Ground, f.Slot, out Vector4 rect);
         f.Standing = standing.Count;
         f.Material.SetTexture("_Space", f.Space);
         f.Material.SetVector("_SpaceRect", rect);

@@ -1,7 +1,11 @@
 # GrassShader
 
 Real grass blades on Old Berk (School of Dragons, SoDOff), as a BepInEx mod: they grow wherever the game's own ground
-is painted as grass, and never on the paths. So far on one ground model, `BerkPathTop` (the village's upper level).
+is painted as grass, and never on the paths. On all six of Old Berk's path grounds: `BerkPathTop` (the village's upper
+level), `BerkPathPlaza`, `BerkPathMiddle`, `BerkPathSide`, `BerkBottom` and the far island's `BerkPathBGIsland`. They share
+one material and mask. And on the Great Hall's terraces, which are part of a cliff model (`BerkRockCliffs03`): one of its
+two materials is grass all over, without a mask. The green on the other cliff tops and ledges is that same material; those
+models only need adding to `Grass.Models`.
 
 The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/unity-geometry-grass-shader) (public domain),
 changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
@@ -9,7 +13,8 @@ changed for this game: the graphics card cuts the ground into small triangles an
 - **Where**: the ground material's blend mask (`_BlendMap`, red = path) is read the other way round. Grass gets thinner and
   shorter over mask values 0.25 to 0.85 instead of ending at a line. Nothing grows on steep ground,
   or through what lies on it: stones, stairs, rocks and houses are drawn once from straight above into a map of the free
-  height over the ground, and a blade needs about twice its own height.
+  height over the ground, and a blade needs about twice its own height. What quests put in the scene counts too
+  (`_QuestObjects`: the dragon's burrow by the Great Hall), if it's there when the zone loads.
 - **Colour and light**: a blade takes the ground texture's colour and the ground's lightmap at its foot, so it sits in the
   same baked sun and shadow; shadows of moving things (dragons) are taken off the way the game's ground does it. Darker
   at the foot, light and dark patches some metres across, a few dry blades.
@@ -17,7 +22,9 @@ changed for this game: the graphics card cuts the ground into small triangles an
 - **Depth**: the blades are in the camera's depth texture, for the water and effects that read it. With anti-aliasing
   (the game's default is 2x MSAA) a blade is only put in where it covers a whole pixel: at its edges the pixel is part
   water, and the water would take the blade's depth for its own bottom, turn clear and show the sky under the horizon,
-  as bright dots around the tips. At 2x, about 85% of the grass's pixels stay in.
+  as bright dots around the tips. At 2x, about 85% of the grass's pixels stay in,
+  close by. Where blades are thinner than 1.5 pixels (`_DepthPixels`; 24 m away at 3.5 cm and 1200 lines) the depth pass
+  stops: hardly any would get in, and each costs as much as a visible one.
 
 It changes only what's drawn. Nothing is added to the scene, and the game's ground stays as it is (hiding its grass image is
 a property on the renderer, taken off again).
@@ -43,6 +50,11 @@ grass in turn, median of 9; differences under about 0.5 ms are noise):
 | 200 | 60 m | 960x600 | 7.6 ms | 11.2 ms | +3.6 ms |
 | 60 | 30 m | 1920x1200 | 21.7 ms | 22.5 ms | +0.8 ms |
 
+That table is from when only `BerkPathTop` had grass. Everything at 200 blades per m2, 3.5 cm and 54 m, 1920x1200, middle of
+11 rounds: 4 ms on the plaza, 6 ms at `grass-test`, 7 ms on the island, 9 ms in the views with the most path grass on
+screen, 8 to 10 ms looking up at the Great Hall (it was 14 ms before the depth pass stopped at thin blades and the blades
+carried less data). Nearly all of it goes with the number of blades; the screen's size matters much less.
+
 "Without" moves between rows because the laptop slows its graphics chip down as it warms up; compare within a row.
 
 ## Known gaps
@@ -50,8 +62,6 @@ grass in turn, median of 9; differences under about 0.5 ms are noise):
 - The ground is cut as finely far away as close by, and the blades that aren't wanted there are thrown away again.
 - No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
   light), and blades cast no shadows.
-- `BerkPathPlaza`, `BerkPathMiddle`, `BerkPathSide`, `BerkBottom` and `BerkPathBGIsland` share the material and mask; they
-  only need adding to `Grass.Models`.
 
 ## Building
 

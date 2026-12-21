@@ -15,7 +15,14 @@ HUB=/mnt/shared/SoDOff/tools/unityhub/usr/lib/unityhub/unityhub
 server() { pgrep -f -- "-projectPath $PROJECT( |$)" | head -1; }
 
 if [ "${1:-}" = --stop ]; then
-  pid=$(server); [ -n "$pid" ] && kill "$pid" && echo "build-bundle: editor closed" || echo "build-bundle: no editor running"
+  pid=$(server || true)
+  if [ -z "$pid" ]; then echo "build-bundle: no editor running"; exit 0; fi
+  kill "$pid"
+  for _ in $(seq 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+  # an open editor window tends to ignore the request; the build server has nothing to save
+  if kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid"; sleep 1; fi
+  if kill -0 "$pid" 2>/dev/null; then echo "build-bundle: the editor ($pid) is still running" >&2; exit 1; fi
+  echo "build-bundle: editor closed"
   exit 0
 fi
 

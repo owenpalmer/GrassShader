@@ -12,7 +12,7 @@ float4 _GroundLightmapST;
 float _LightmapRange;
 sampler2D _Space;               // free height above the ground, seen from above (Mod/Space.cs)
 float4 _SpaceRect;
-float _BladeHeight, _BladeHeightRandom, _BladeWidth, _BladeForward, _BladeCurve;
+float _BladeHeight, _BladeHeightRandom, _BladeForward, _BladeCurve;
 sampler2D _WindDistortionMap;
 float4 _WindDirection;
 float _WindStrength;
@@ -22,10 +22,13 @@ struct geometryOutput
 {
     float4 pos : SV_POSITION;
     #ifndef DEPTH_ONLY
-        float3 color : TEXCOORD0;    // ground colour x blade tone, no light yet
-        float3 light : TEXCOORD1;    // the ground's lightmap
-        float4 screen : TEXCOORD2;   // for the sun's screen-space shadows
-        UNITY_FOG_COORDS(3)
+        // as little as possible: the blades' cost is mostly the size of what the geometry program puts out
+        float3 color : TEXCOORD0;    // ground colour x blade tone (x light without shadows)
+        UNITY_FOG_COORDS(1)
+        #ifdef SHADOWS_SCREEN
+            float3 light : TEXCOORD2;    // the ground's lightmap
+            float4 screen : TEXCOORD3;   // for the sun's screen-space shadows
+        #endif
     #else
         noperspective float2 inside : TEXCOORD0;    // how far inside the blade's two edges, 0 on them
     #endif
@@ -49,8 +52,12 @@ void Emit(inout TriangleStream<geometryOutput> stream, float3 world, float2 insi
     o.pos = UnityWorldToClipPos(world);
     #ifndef DEPTH_ONLY
         o.color = color * lerp(_Foot, 1.0, sqrt(t));
-        o.light = light;
-        o.screen = ComputeScreenPos(o.pos);
+        #ifdef SHADOWS_SCREEN
+            o.light = light;
+            o.screen = ComputeScreenPos(o.pos);
+        #else
+            o.color *= light;
+        #endif
         UNITY_TRANSFER_FOG(o, o.pos);
     #else
         o.inside = inside;

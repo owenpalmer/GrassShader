@@ -31,13 +31,13 @@ internal static class Patches
         internal readonly List<Vector2> Uv = new(), Uv1 = new();
     }
 
-    /// <summary>The chunks of <paramref name="ground"/> (readable), in its own space; <paramref name="pieces"/>: how many triangles in all.</summary>
-    internal static List<Mesh> Cut(Mesh ground, out int pieces)
+    /// <summary>The chunks of one material's part of <paramref name="ground"/> (readable), in its own space; <paramref name="pieces"/>: how many triangles in all.</summary>
+    internal static List<Mesh> Cut(Mesh ground, int slot, out int pieces)
     {
         Vector3[] p = ground.vertices, n = ground.normals;
         Vector2[] uv = ground.uv, uv1 = ground.uv2;
         if (uv1.Length != p.Length) uv1 = uv;
-        int[] t = ground.triangles;
+        int[] t = ground.GetTriangles(slot);
         var chunks = new Dictionary<Vector2Int, Chunk>();
         var work = new Stack<(Corner, Corner, Corner)>();
         Corner At(int i) => new() { Position = p[i], Normal = n[i], Uv = uv[i], Uv1 = uv1[i] };

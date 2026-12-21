@@ -24,6 +24,7 @@ Shader "GrassShader/Geometry Grass"
         [Header(Blades)]
         _Density ("Blades per square metre", Float) = 10
         _DrawDistance ("Draw distance", Float) = 30
+        _DepthPixels ("In the depth texture from (pixels wide)", Float) = 1.5
         _BladeHeight ("Blade Height", Float) = 0.25
         _BladeHeightRandom ("Blade Height Random (share)", Range(0, 1)) = 0.45
         _BladeWidth ("Blade Width", Float) = 0.022
@@ -72,14 +73,14 @@ Shader "GrassShader/Geometry Grass"
 
             fixed4 frag(geometryOutput i) : SV_Target
             {
-                float3 light = i.light;
+                fixed4 col = fixed4(i.color, 1);
                 #ifdef SHADOWS_SCREEN
+                    float3 light = i.light;
                     // a dragon's shadow: what UnityGlobalIllumination.cginc does to lightmapped ground, normal up
                     float shadow = UNITY_SAMPLE_SCREEN_SHADOW(_ShadowMapTexture, i.screen);
                     float3 dark = max(light - saturate(_WorldSpaceLightPos0.y) * (1 - shadow) * _LightColor0.rgb, unity_ShadowColor.rgb);
-                    light = min(light, lerp(dark, light, _LightShadowData.x));
+                    col.rgb *= min(light, lerp(dark, light, _LightShadowData.x));
                 #endif
-                fixed4 col = fixed4(i.color * light, 1);
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return col;
             }

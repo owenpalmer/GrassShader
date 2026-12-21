@@ -11,6 +11,18 @@ float _Density;                 // blades per square metre
 float _DrawDistance;
 float _MinUp;                   // steeper ground (its normal's y under this) grows nothing
 float _Reach;                   // how far from its root a blade can get (m)
+float _BladeWidth;
+float _DepthPixels;             // blades thinner than this many pixels are left out of the depth texture
+
+/// How far away this pass draws blades.
+float Farthest()
+{
+	#ifdef DEPTH_ONLY
+		return min(_DrawDistance, _BladeWidth * _ScreenParams.y * unity_CameraProjection._m11 / (2 * max(_DepthPixels, 1e-3)));
+	#else
+		return _DrawDistance;
+	#endif
+}
 
 struct vertexInput
 {
@@ -87,7 +99,7 @@ TessellationFactors patchConstantFunction(InputPatch<controlPoint, 3> p)
 	float n = 0;
 	f.keep = 0;
 	if (grass > 0.01 && area > 1e-4 && p[0].normal.y + p[1].normal.y + p[2].normal.y > 3 * _MinUp
-		&& distance(mid, _WorldSpaceCameraPos) - size < _DrawDistance && !OffScreen(p[0].world, p[1].world, p[2].world))
+		&& distance(mid, _WorldSpaceCameraPos) - size < Farthest() && !OffScreen(p[0].world, p[1].world, p[2].world))
 	{
 		// a triangle cut by a whole factor n into floor(1.5 n^2) triangles, one blade each
 		float blades = _Density * area;
