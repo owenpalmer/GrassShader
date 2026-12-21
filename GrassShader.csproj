@@ -3,7 +3,7 @@
     <AssemblyName>GrassShader</AssemblyName>
     <RootNamespace>SoDMods.GrassShader</RootNamespace>
     <Version>0.1.0</Version>
-    <Description>Real grass blades on Old Berk, the School and other places, wherever the ground is painted as grass</Description>
+    <Description>Real grass blades wherever the game's ground is painted as grass, never on the paths</Description>
   </PropertyGroup>
 
   <!-- unity/ is the Unity project that compiles the shader (build-bundle.sh); its editor scripts aren't plugin code -->

@@ -3,6 +3,32 @@
 Real grass blades for School of Dragons (SoDOff), as a BepInEx mod: they grow wherever the game's own ground is painted as
 grass, and never on the paths.
 
+## Install
+
+You need the SoDOff School of Dragons client on Windows (or Linux with Wine), and a graphics card that does DirectX 11
+(the grass needs its geometry and tessellation shaders; the game's default on Windows, and DXVK under Wine).
+
+1. **BepInEx 5 (x86)**, if you don't have it yet: download `BepInEx_win_x86_5.4.23.x.zip` from
+   [BepInEx's releases](https://github.com/BepInEx/BepInEx/releases) (the **x86** one: the game is 32-bit) and unzip it
+   into the game's folder, the one with `DOMain.exe` in it. Start the game once and close it: BepInEx makes its
+   folders (`BepInEx/plugins`, `BepInEx/config`).
+   On Linux with Wine, also set the `winhttp` DLL override to "native, builtin" (`winecfg` → Libraries), or BepInEx
+   won't load.
+2. Download **`GrassShader-0.1.0.zip`** from this repository's [Releases](../../releases) and unzip it into the game's
+   folder. It holds one file, `BepInEx/plugins/GrassShader/GrassShader.dll`.
+3. Start the game. To check it loaded: `BepInEx/LogOutput.log` has `Loading [GrassShader 0.1.0]`, and a line
+   `grass on ...` for each grassy ground once you're in a zone.
+
+The settings are in the Mods tab with [ModSettings](https://github.com/owenpalmer/ModSettings), where they apply while
+you drag; without it, in `BepInEx/config/sodmods.grassshader.cfg`. Grass costs frame time: if the game slows down, lower
+Density or Draw distance first.
+
+**Uninstall**: delete `BepInEx/plugins/GrassShader/`. Its settings stay in `BepInEx/config/sodmods.grassshader.cfg`.
+
+PC only (BepInEx doesn't run on the Android client). Tested on Linux (Wine); not yet on Windows.
+
+## Where it grows
+
 The ground is found by its texture, not by name: every model in the loaded zone that wears one of `Grass.GrassTextures`,
 and every Unity terrain with one of them as a painted layer.
 
@@ -15,7 +41,7 @@ and every Unity terrain with one of them as a painted layer.
   island (FTUE), and the Thawfest and Dreadfall farms; a few race tracks, stunt maps and mazes (not tried yet).
 
 Checked in the game: Old Berk, the School, the Training Academy, New Berk, Vanaheim, Zippleback, Hobblegrunt, Mudraker,
-Tradewind, the Wilderness, Deathsong, the Berk farm and both event farms; Dragon's Edge, the Auction Island and FTUE only partly.
+Tradewind, the Wilderness, Deathsong, the Berk farm, both event farms and Dragon's Edge; the Auction Island and FTUE only partly.
 
 `ground-survey/` is how they were found: `textures.md` lists every texture on walkable model ground in 231 of the maps (16 are
 encrypted), with area and maps (`ground.py`, then `textures.py`); `terrains.txt` every map's terrains, their layers and
@@ -30,6 +56,8 @@ ready-made tufts (`*_Alpha`) are left out; the Hidden World has no grass ground,
 - **Looks**: dead and burnt grass (the Dreadfall farm, Tradewind's dry patches) gets darker, drier blades (`Grass.Looks`).
 - Models whose collider mesh the game didn't keep readable (Vanaheim's, the Dreadfall farm's) are read back from the graphics
   card (`Mod/Shape.cs`).
+
+## How it works
 
 The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/unity-geometry-grass-shader) (public domain),
 changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
@@ -57,7 +85,7 @@ changed for this game: the graphics card cuts the ground into small triangles an
 It changes only what's drawn. Nothing is added to the scene, and the game's ground stays as it is (hiding its grass image is
 a property on the renderer, taken off again).
 
-## Settings (Mods tab, live)
+## Settings
 
 Density (blades per square metre), height, thickness, draw distance, wind, and whether the ground shows its own grass
 image (off: plain green in the image's average colour; the mask still decides where blades grow), and grass on farm plots
@@ -95,6 +123,8 @@ rock (nearly nothing before), 7 ms on an island's slope. In the School: 6 ms by 
 - The ground is cut as finely far away as close by, and the blades that aren't wanted there are thrown away again.
 - Ground that isn't part of a static batch, or whose collider is another model, gets no grass.
 - Terrains with billboard grass but no grass layer keep their billboards (the Warlord island, the Dreadfall race track, Cenote).
+- Where a terrain had a lone billboard tuft on bare ground, the blades make a patch a few metres wide (sand by Dragon's
+  Edge's cove).
 - Under trees a terrain gets grass (leaves have no colliders to cover it).
 - In shallow water the blades stand in it like reeds (the School's pond).
 - No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
