@@ -10,6 +10,8 @@ float4 _GroundTexture_ST;
 sampler2D _GroundLightmap;
 float4 _GroundLightmapST;
 float _LightmapRange;
+sampler2D _Space;               // free height above the ground, seen from above (Mod/Space.cs)
+float4 _SpaceRect;
 float _BladeHeight, _BladeHeightRandom, _BladeWidth, _BladeForward, _BladeCurve;
 sampler2D _WindDistortionMap;
 float4 _WindDirection;
@@ -77,6 +79,9 @@ void geo(triangle vertexOutput IN[3], inout TriangleStream<geometryOutput> strea
 
     float4 broad = tex2Dlod(_WindDistortionMap, float4(root.xz / 23, 0, 0));     // patches some metres across
     float height = _BladeHeight * (1 + (r2.z * 2 - 1) * _BladeHeightRandom) * lerp(0.45, 1, grass) * lerp(0.8, 1.2, broad.y) * grow;
+    // nothing grows through a stone lying on the ground. Twice the blade's height: one that starts inside a stone can
+    // lean out of its side
+    if (tex2Dlod(_Space, float4((root.xz - _SpaceRect.xy) * _SpaceRect.zw, 0, 0)).r < height * 2 + 0.1) return;
     // at least about a pixel wide, or distant blades flicker
     float width = max(_BladeWidth * lerp(0.7, 1.3, r3.x), away * 1.1 / (_ScreenParams.y * unity_CameraProjection._m11)) * lerp(0.6, 1, grass);
 

@@ -19,7 +19,8 @@ namespace SoDMods.GrassShader;
 /// </summary>
 public static class Grass
 {
-    private const string BundleName = "grassshader", ShaderName = "GrassShader/Geometry Grass", GroundShader = "JS Games/Terrain Bumped";
+    private const string BundleName = "grassshader", ShaderName = "GrassShader/Geometry Grass", SpaceShaderName = "GrassShader/Space Above",
+        GroundShader = "JS Games/Terrain Bumped";
     private const string UndoKey = "GrassShader.undo";
 
     /// <summary>The ground models that get grass (all of Old Berk's paths share one material and mask).</summary>
@@ -33,9 +34,13 @@ public static class Grass
         internal List<Mesh> Chunks;
         internal List<Bounds> Bounds;   // world space
         internal int Pieces;
+        internal RenderTexture Space;   // free height above the ground
+        internal int Standing;          // how many objects are in it
+        internal Texture2D Plain;       // the ground's grass image as one colour
+        internal MaterialPropertyBlock Before;   // the ground's own properties, while its image is off
     }
 
-    private static Shader shader;
+    private static Shader shader, spaceShader;
     private static Texture2D noise;
     private static readonly List<Field> fields = new();
     private static float scanUntil, nextScan;
@@ -58,7 +63,7 @@ public static class Grass
 
         Camera.CameraCallback preCull = PreCull;
         UnityAction<Scene, LoadSceneMode> loaded = (_, _) => ScanSoon();
-        EventHandler<SettingChangedEventArgs> changed = (_, _) => { foreach (Field f in fields) Settings.Push(f.Material); };
+        EventHandler<SettingChangedEventArgs> changed = (_, _) => { foreach (Field f in fields) Apply(f); };
         Camera.onPreCull += preCull;
         SceneManager.sceneLoaded += loaded;
         cfg.SettingChanged += changed;
@@ -110,6 +115,7 @@ public static class Grass
             fields.Add(Grow(r, ground, collider.sharedMesh));
             Plugin.Log.LogInfo("grass on " + State);
         }
+        foreach (Field f in fields) KeepClear(f);
         return State;
     }
 
@@ -126,11 +132,68 @@ public static class Grass
         // how Unity packs lightmaps, by format: DXT5 is RGBM (up to 5 in gamma space), DXT1 is half brightness
         m.SetFloat("_LightmapRange", lightmap.format == TextureFormat.DXT5 ? 5 : 0);
         m.SetTexture("_WindDistortionMap", noise);
-        Settings.Push(m);
-        var f = new Field { Ground = r, ToWorld = r.transform.localToWorldMatrix, Material = m };
+        var f = new Field { Ground = r, ToWorld = r.transform.localToWorldMatrix, Material = m, Plain = Average(ground.GetTexture("_MainTex")) };
         f.Chunks = Patches.Cut(shape, out f.Pieces);
         f.Bounds = f.Chunks.Select(c => World(c.bounds, f.ToWorld)).ToList();
+        Apply(f);
         return f;
+    }
+
+    /// <summary>The settings, into a field's grass and its ground.</summary>
+    private static void Apply(Field f)
+    {
+        Settings.Push(f.Material);
+        ShowImage(f, Settings.GroundImage.Value);
+    }
+
+    /// <summary>
+    /// The ground's grass image, or one plain colour in its place. Only on this renderer (a property block): the game's
+    /// material is shared with ground that has no blades yet. The blades keep taking their colour from the image.
+    /// </summary>
+    private static void ShowImage(Field f, bool show)
+    {
+        if (f.Ground == null || show == (f.Before == null)) return;
+        if (show)
+        {
+            f.Ground.SetPropertyBlock(f.Before.isEmpty ? null : f.Before);
+            f.Before = null;
+            return;
+        }
+        f.Ground.GetPropertyBlock(f.Before = new MaterialPropertyBlock());
+        var plain = new MaterialPropertyBlock();
+        f.Ground.GetPropertyBlock(plain);
+        plain.SetTexture("_MainTex", f.Plain);
+        f.Ground.SetPropertyBlock(plain);
+    }
+
+    /// <summary>A texture's average colour, as a texture (from its smallest mip: the game's can't be read).</summary>
+    private static Texture2D Average(Texture t)
+    {
+        RenderTexture one = RenderTexture.GetTemporary(1, 1, 0, RenderTextureFormat.ARGB32), was = RenderTexture.active;
+        Graphics.Blit(t, one);
+        RenderTexture.active = one;
+        var plain = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "GrassShader plain ground", hideFlags = HideFlags.DontSave };
+        plain.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+        plain.Apply(false, true);
+        RenderTexture.active = was;
+        RenderTexture.ReleaseTemporary(one);
+        return plain;
+    }
+
+    /// <summary>Map the free height above the ground, again when more scenery has appeared on it.</summary>
+    private static void KeepClear(Field f)
+    {
+        if (spaceShader == null) return;
+        List<MeshRenderer> standing = Space.Standing(f.Ground);
+        if (f.Space != null && f.Space.IsCreated() && f.Standing == standing.Count) return;
+        Release(f.Space);
+        Bounds all = f.Bounds[0];
+        foreach (Bounds b in f.Bounds) all.Encapsulate(b);
+        f.Space = Space.Map(spaceShader, f.Chunks, f.ToWorld, all, standing, out Vector4 rect);
+        f.Standing = standing.Count;
+        f.Material.SetTexture("_Space", f.Space);
+        f.Material.SetVector("_SpaceRect", rect);
+        Plugin.Log.LogInfo($"{f.Ground.name}: grass kept off {f.Standing} objects ({f.Space.width}x{f.Space.height})");
     }
 
     private static Bounds World(Bounds b, Matrix4x4 m)
@@ -145,6 +208,9 @@ public static class Grass
     {
         foreach (Field f in fields.Where(f => which(f)))
         {
+            ShowImage(f, true);
+            Destroy(f.Plain);
+            Release(f.Space);
             Destroy(f.Material);
             foreach (Mesh m in f.Chunks) Destroy(m);
         }
@@ -199,12 +265,20 @@ public static class Grass
         }
         try
         {
-            Shader found = bundle.LoadAllAssets<Shader>().FirstOrDefault(x => x.name == ShaderName);
+            Shader[] all = bundle.LoadAllAssets<Shader>();
+            Shader found = all.FirstOrDefault(x => x.name == ShaderName);
+            spaceShader = all.FirstOrDefault(x => x.name == SpaceShaderName);
             if (found == null) problem = ShaderName + " isn't in the bundle";
             else if (!found.isSupported) problem = $"{ShaderName} doesn't run on {SystemInfo.graphicsDeviceType} (it needs tessellation and geometry shaders)";
             return problem == null ? found : null;
         }
         finally { bundle.Unload(false); }   // the shader stays; a reload can load the bundle again
+    }
+
+    private static void Release(RenderTexture t)
+    {
+        if (t != null) t.Release();
+        Destroy(t);
     }
 
     private static void Destroy(UnityEngine.Object o)

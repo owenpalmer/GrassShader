@@ -7,17 +7,24 @@ The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/uni
 changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
 
 - **Where**: the ground material's blend mask (`_BlendMap`, red = path) is read the other way round. Grass gets thinner and
-  shorter over mask values 0.25 to 0.85 instead of ending at a line. Nothing grows on steep ground.
+  shorter over mask values 0.25 to 0.85 instead of ending at a line. Nothing grows on steep ground,
+  or through what lies on it: stones, stairs, rocks and houses are drawn once from straight above into a map of the free
+  height over the ground, and a blade needs about twice its own height.
 - **Colour and light**: a blade takes the ground texture's colour and the ground's lightmap at its foot, so it sits in the
   same baked sun and shadow; shadows of moving things (dragons) are taken off the way the game's ground does it. Darker
   at the foot, light and dark patches some metres across, a few dry blades.
 - **Distance**: from a third of the draw distance, blades thin out one by one; they stay at least a pixel wide.
 
-It changes only what's drawn. The game's ground isn't touched, and nothing is added to the scene.
+It changes only what's drawn. Nothing is added to the scene, and the game's ground stays as it is (hiding its grass image is
+a property on the renderer, taken off again).
 
 ## Settings (Mods tab, live)
 
-Density (blades per square metre), height, draw distance, wind. The mod's switch turns it all off and on.
+Density (blades per square metre), height, thickness, draw distance, wind, and whether the ground shows its own grass
+image (off: plain green in the image's average colour; the mask still decides where blades grow). The mod's switch turns it
+all off and on.
+
+Far blades are never thinner than about a pixel, so a low thickness only shows close by.
 
 ## Frame time
 
@@ -36,7 +43,8 @@ grass in turn, median of 9; differences under about 0.5 ms are noise):
 
 ## Known gaps
 
-- Grass pokes through things lying on the ground: the stepping stones by Stoick's house, the feet of stairs and houses.
+- Against water, tall blades get bright dots around their tips (seen with the game's own water).
+- The ground is cut as finely far away as close by, and the blades that aren't wanted there are thrown away again.
 - No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
   light), and blades cast no shadows.
 - `BerkPathPlaza`, `BerkPathMiddle`, `BerkPathSide`, `BerkBottom` and `BerkPathBGIsland` share the material and mask; they
@@ -60,6 +68,7 @@ Ubuntu: WaterShader's `UNITY-LINUX.md`. The test spot is the `grass-test` scenar
 - `Mod/Grass.cs`: finds the ground, makes its material, draws the chunks for each game camera; install/undo.
 - `Mod/Patches.cs`: cuts the ground mesh into even pieces (at most 2 m) in 16 m chunks. The visible mesh is part of a
   static batch and can't be read, so the shape comes from the MeshCollider's mesh.
+- `Mod/Space.cs` (with `SpaceAbove.shader`): the map of the free height over the ground.
 - `Mod/Wind.cs`: the noise texture for gusts and colour patches. `Mod/Settings.cs`: the settings.
 - `unity/Assets/GrassShader/`: `CustomTessellation.cginc` (how finely each piece is cut; drops the ones that can't show),
   `GeometryGrass.cginc` (the blades), `GeometryGrass.shader` (the colour pass and the depth pass).

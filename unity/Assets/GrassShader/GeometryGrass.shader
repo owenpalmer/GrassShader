@@ -17,6 +17,8 @@ Shader "GrassShader/Geometry Grass"
         _GroundLightmapST ("Lightmap scale, offset", Vector) = (1, 1, 0, 0)
         _LightmapRange ("Lightmap RGBM range (0: plain)", Float) = 5
         _MaskRamp ("Grass from, full at", Vector) = (0.25, 0.85, 0, 0)
+        _Space ("Free height above the ground (m)", 2D) = "white" {}
+        _SpaceRect ("Its corner (xz), 1 / size", Vector) = (0, 0, 0, 0)
         _MinUp ("Steepest ground (normal y)", Range(0, 1)) = 0.6
 
         [Header(Blades)]

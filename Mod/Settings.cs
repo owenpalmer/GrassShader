@@ -6,14 +6,18 @@ namespace SoDMods.GrassShader;
 /// <summary>The settings (they show in the Mods tab and apply while you drag), and pushing them into a material.</summary>
 internal static class Settings
 {
-    internal static ConfigEntry<float> Density, Height, DrawDistance, Wind;
+    internal static ConfigEntry<float> Density, Height, Thickness, DrawDistance, Wind;
+    internal static ConfigEntry<bool> GroundImage;
 
     internal static void Bind(ConfigFile cfg)
     {
         Density = Range(cfg, "Density", 60f, 1f, 200f, "Blades per square metre (more is slower)");
         Height = Range(cfg, "Height", 0.25f, 0.05f, 0.8f, "How tall the grass is (metres)");
+        Thickness = Range(cfg, "Thickness", 2.2f, 0.5f, 10f, "How wide each blade is (centimetres)");
         DrawDistance = Range(cfg, "Draw distance", 30f, 10f, 120f, "How far away grass is still drawn (metres; further is slower)");
         Wind = Range(cfg, "Wind", 0.5f, 0f, 2f, "How much the grass moves");
+        GroundImage = cfg.Bind("Grass", "Grass image on the ground", true,
+            "The picture of grass on the ground itself. Off: plain green under the blades (they grow in the same places)");
     }
 
     private static ConfigEntry<float> Range(ConfigFile cfg, string key, float value, float min, float max, string what) =>
@@ -23,6 +27,7 @@ internal static class Settings
     {
         m.SetFloat("_Density", Density.Value);
         m.SetFloat("_BladeHeight", Height.Value);
+        m.SetFloat("_BladeWidth", Thickness.Value / 100);
         m.SetFloat("_DrawDistance", DrawDistance.Value);
         m.SetFloat("_WindStrength", Wind.Value);
         m.SetFloat("_Reach", Reach);
