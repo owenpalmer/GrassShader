@@ -26,9 +26,6 @@ public class Plugin : BaseUnityPlugin
         Grass.Install(Config);
     }
 
-    // Mods tab: hide the windows' backgrounds while these settings are open, to see the grass change
-    private const bool SeeThroughSettings = true;
-
     // Mods tab switch
     private void OnModDisable() => Grass.Uninstall();
 
