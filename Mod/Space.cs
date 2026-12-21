@@ -54,21 +54,21 @@ internal static class Space
 
     /// <summary>What stands on this piece of <paramref name="ground"/>: only scenery (players, dragons and markers move), and
     /// the ground model itself if it has more materials (rock between its terraces). The list is reused by the next call.</summary>
-    internal static List<Thing> Standing(Renderer ground, Bounds piece)
+    internal static List<Thing> Standing(GameObject ground, Renderer self, Bounds piece)
     {
         piece.Expand(2 * Margin);
-        int layer = ground.gameObject.layer;
+        int layer = ground.layer;
         Transform root = ground.transform.root;
         standing.Clear();
         foreach (Thing t in scenery)
             if (t.Layer == layer && t.Bounds.Intersects(piece) && t.Renderer != null && (t.Stays || t.Root == root)
-                && (t.Renderer != ground || t.Solid.Length > 1)) standing.Add(t);
+                && (t.Renderer != self || t.Solid.Length > 1)) standing.Add(t);
         return standing;
     }
 
     /// <summary>The map over <paramref name="piece"/> (in world space, within <paramref name="bounds"/>), a part of <paramref name="self"/>'s material number
     /// <paramref name="slot"/>, whose whole shape is <paramref name="shape"/>; <paramref name="rect"/>: its corner's world x and z, and 1 / its size.</summary>
-    internal static RenderTexture Map(Shader shader, Mesh piece, Bounds bounds, Renderer self, Mesh shape, int slot, List<Thing> things, out Vector4 rect)
+    internal static RenderTexture Map(Shader shader, Mesh piece, Bounds bounds, Matrix4x4 toWorld, Renderer self, Mesh shape, int slot, List<Thing> things, out Vector4 rect)
     {
         bounds.Expand(2 * Margin);
         int w = Mathf.CeilToInt(bounds.size.x / Texel), h = Mathf.CeilToInt(bounds.size.z / Texel);
@@ -85,7 +85,7 @@ internal static class Space
         using var cmd = new CommandBuffer { name = "GrassShader space above" };
         cmd.SetRenderTarget(height);
         cmd.ClearRenderTarget(false, true, new Color(1000, 0, 0, 0));   // no ground: nothing is above it
-        cmd.DrawMesh(shape, self.transform.localToWorldMatrix, m, slot, 0);     // the ground next to the piece
+        cmd.DrawMesh(shape, toWorld, m, slot, 0);     // the ground next to the piece
         cmd.DrawMesh(piece, Matrix4x4.identity, m, 0, 0);                       // the piece itself wins from a ledge above or under it
         cmd.SetGlobalTexture("_GroundHeight", height);
         cmd.SetRenderTarget(space);

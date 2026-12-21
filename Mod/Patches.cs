@@ -39,6 +39,12 @@ internal sealed class Patches
     private readonly int[] triangles;
     private readonly float minUp;
 
+    /// <summary>Whether a piece's middle may have grass (a terrain's: only where nothing covers it); null: everywhere.</summary>
+    internal System.Func<Vector3, bool> Open;
+
+    /// <summary>Where no grass grows (in the world's x and z): the farm's grid, when grass on farms is off.</summary>
+    internal static readonly List<Rect> Bare = new();
+
     /// <summary>The cubes with ground in them, and which of its triangles touch each.</summary>
     internal readonly Dictionary<Vector3Int, List<int>> Cubes = new();
 
@@ -105,7 +111,8 @@ internal sealed class Patches
                     work.Push((m, b, c));
                     continue;
                 }
-                if (a.Normal.y + b.Normal.y + c.Normal.y <= 3 * minUp || Cube((a.Position + b.Position + c.Position) / 3) != cube) continue;
+                Vector3 middle = (a.Position + b.Position + c.Position) / 3;
+                if (a.Normal.y + b.Normal.y + c.Normal.y <= 3 * minUp || Cube(middle) != cube || IsBare(middle) || Open != null && !Open(middle)) continue;
                 Add(a);
                 Add(b);
                 Add(c);
@@ -130,6 +137,13 @@ internal sealed class Patches
         normals.Add(k.Normal);
         uv.Add(k.Uv);
         uv1.Add(k.Uv1);
+    }
+
+    private static bool IsBare(Vector3 at)
+    {
+        foreach (Rect r in Bare)
+            if (r.Contains(new Vector2(at.x, at.z))) return true;
+        return false;
     }
 
     private static Vector3Int Cube(Vector3 at) => Vector3Int.FloorToInt(at / CubeSize);

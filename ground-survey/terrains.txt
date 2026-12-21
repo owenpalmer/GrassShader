@@ -1,0 +1,254 @@
+profileselectiondo
+  TerrainProfileSelection: layers ['PSGrass'] details ['GrassTuft_01']
+starctict04mapdo
+  Terrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+starctict06mapdo
+  STArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+starctict03mapdo
+  STArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+starctict02mapdo
+  STArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+sthiddenworld03mapdo
+  PfSTHiddenWorld03Terrain: layers ['BerkNewSand'] details []
+starctict01mapdo
+  STArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+starctict07mapdo
+  STArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+starctict08mapdo
+  Terrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+starctict05mapdo
+  StArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+stremoteisland01mapdo
+  OpenOceanRemoteTerrain: layers ['RemoteIslandSandTex', 'RemoteIslandShoreRocksTex'] details []
+stcurseofhgmap02do
+  PfSTZipplebackIslandTerrain: layers ['STZBSwampDirtPath', 'STZBSwampDirtMud', 'STZBSwampGrass'] details []
+sthiddenworld04mapdo
+  PfSTHiddenWorld04Terrain: layers ['BerkNewDirt', 'BerkGrass', 'DarkDeepDirtDark'] details []
+openoceanremotedo
+  OpenOceanRemoteTerrain: layers ['RemoteIslandSandTex', 'RemoteIslandShoreRocksTex'] details []
+sthiddenworld02mapdo
+  StArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+stsummer04mapdo
+  STTBTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+stpiratetradermapdo
+  STTBTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+sthiddenworld01mapdo
+  STTBTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+stsummer03mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+stsummer02mapdo
+  StArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+stsandbuster01mapdo
+  STArcticTerrain: layers ['STArcticDirtySnow', 'StSnowArcticIsland', 'STKrayfinIslandRock'] details []
+stnightlight02mapdo
+  STPQBoatTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+starena07mapdo
+  TerrainSTAuctionIslandArena: layers ['STArenaTerrainDirtDark', 'STArenaTerrainDirtPath', 'STArenaTerrainDeadGrass'] details []
+starena05mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+strunestone04mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+strunestone02mapdo
+  PfSTZipplebackIslandTerrain: layers ['STZBSwampDirtPath', 'STZBSwampDirtMud', 'STZBSwampGrass'] details []
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+hubtradewindislanddo
+  TradewindIslandTerrain: layers ['TradewindIslandSandTex', 'TradewindIslandMudTex', 'TradewindIslandShoreRocksTex', 'TradewindIslandGrassTex', 'TradewindIslandGrassDeadTex'] details ['TradewindIslandGrassAlpha']
+starena01mapdo
+  TerrainSTAuctionIslandArena: layers ['STArenaTerrainDirtDark', 'STArenaTerrainDirtPath', 'STArenaTerrainDeadGrass'] details []
+strunestone08mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+starena02mapdo
+  TerrainSTAuctionIslandArena: layers ['STArenaTerrainDirtDark', 'STArenaTerrainDirtPath', 'STArenaTerrainDeadGrass'] details []
+starena03mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+starena06mapdo
+  TerrainSTAuctionIslandArena: layers ['STArenaTerrainDirtDark', 'STArenaTerrainDirtPath', 'STArenaTerrainDeadGrass'] details []
+starena08mapdo
+  TerrainSTAuctionIslandArena: layers ['STArenaTerrainDirtDark', 'STArenaTerrainDirtPath', 'STArenaTerrainDeadGrass'] details []
+starena04mapdo
+  TerrainSTAuctionIslandArena: layers ['STArenaTerrainDirtDark', 'STArenaTerrainDirtPath', 'STArenaTerrainDeadGrass'] details []
+stsnoggletog2mapdo
+  STStogTerrain02: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+stsandbuster02mapdo
+  PfSTSandbuster02Terrain: layers ['BerkNewSand', 'TradewindIslandMudTex', 'TradewindIslandShoreRocksTex', 'TradewindIslandGrassTex'] details ['TradewindIslandGrassAlpha']
+stvanaheim06mapdo
+  STVanTerrain06: layers ['VanaheimGrassB', 'VanaheimDirtA'] details []
+stsnoggletog8mapdo
+  STStogTerrain08: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+stthawfest02mapdo
+  PfTerrainSTBorkArena02: layers ['STBorkArenaDirtPath', 'STBorkArenaGrass', 'STBorkArenaDirtMud', 'STBorkArenaTerrainFace'] details []
+strunestone05mapdo
+  PfSTZipplebackIslandTerrain: layers ['STZBSwampDirtPath', 'STZBSwampDirtMud', 'STZBSwampGrass'] details []
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+stnightlight03mapdo
+  PfSTWarlordArenaTerrain05: layers ['STWarlordArenaDirt', 'STWarlordArenaDirtPath', 'STWarlordArenaDirtPile'] details []
+stthawfest06mapdo
+  PfTerrainSTBorkArena06: layers ['STBorkArenaDirtPath', 'STBorkArenaGrass', 'STBorkArenaDirtMud', 'STBorkArenaGrassBurned'] details []
+armorwingislanddo
+  Terrain: layers ['ArmorWingRock01', 'ArmorWingRock04Combo', 'AWBasaltRubble', 'ArmorWingRock03', 'ArmorWingRockFloor01', 'ArmorWingDirt', 'ArmorWingVolcanicRock', 'ArmorWingGrass', 'ArmorWingDirtRubble', 'ArmorWingGrassBurnt'] details []
+stthawfest04mapdo
+  PfTerrainSTBorkArena04: layers ['STBorkArenaDirtMud', 'STBorkArenaGrassBurned', 'STBorkArenaGrass', 'STBorkArenaDirtPath'] details []
+stzipplewraith01mapdo
+  PfSTZipplebackIslandTerrain: layers ['STZBSwampDirtPath', 'STZBSwampDirtMud', 'STZBSwampGrass'] details []
+stsummer05mapdo
+  PfSTWarlordArenaTerrain05: layers ['STWarlordArenaDirt', 'STWarlordArenaDirtPath', 'STWarlordArenaDirtPile'] details []
+stsummer08mapdo
+  PfSTWarlordArenaTerrain08: layers ['STWarlordArenaDirt', 'STWarlordArenaDirtPath', 'STWarlordArenaDirtPile'] details []
+stthawfest03mapdo
+  PfTerrainSTBorkArena03: layers ['STBorkArenaGrass', 'STBorkArenaDirtPath', 'STBorkArenaGrassBurned', 'STBorkArenaGrassChalk', 'STBorkArenaDirtMud', 'STBorkArenaTerrainFace'] details []
+stsnoggletog5mapdo
+  STStogTerrain05: layers ['STStogGrass', 'STStogRockCliffs', 'STStogSnow', 'STStogRockSnow', 'STStogSnowDark'] details []
+stsummer07mapdo
+  PfSTWarlordArenaTerrain07: layers ['STWarlordArenaDirt', 'STWarlordArenaDirtPile', 'STWarlordArenaDirtPath'] details []
+stsnoggletog3mapdo
+  STStogTerrain03: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+stsnoggletog6mapdo
+  STStogTerrain06: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+stsnoggletog1mapdo
+  STStogTerrain01: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+fsthunderdrumdo
+  Terrain: layers ['FSTDSand', 'FSTDSeaRockA'] details ['FSTDCoralDecalA', 'PfFSTDBrainCoralYellow', 'PfFSTDDetailRockA', 'FSTDCoralDecalB', 'FSTDCoralDecalC', 'FSTDKelpDecalA']
+  Terrain: layers ['FSTDSand', 'FSTDSeaRockA'] details ['FSTDCoralDecalA', 'PfFSTDBrainCoralYellow', 'PfFSTDDetailRockA', 'FSTDCoralDecalB', 'FSTDCoralDecalC', 'FSTDKelpDecalA']
+  TerrainOrigThunder: layers ['FSTDSand', 'FSTDSeaRockA'] details ['FSTDCoralDecalA', 'PfFSTDBrainCoralYellow', 'PfFSTDDetailRockA', 'FSTDCoralDecalB', 'FSTDCoralDecalC', 'FSTDKelpDecalA']
+stsnoggletog4mapdo
+  STStogTerrain04: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+strunestone01mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+stthawfest07mapdo
+  PfTerrainSTBorkArena07: layers ['STBorkArenaDirtPath', 'STBorkArenaGrass', 'STBorkArenaDirtMud'] details []
+stsummer06mapdo
+  PfSTWarlordArenaTerrain06: layers ['STWarlordArenaDirt', 'STWarlordArenaDirtPile', 'STWarlordArenaDirtPath'] details []
+stthawfest08mapdo
+  PfTerrainSTBorkArena08: layers ['STBorkArenaDirtPath', 'STBorkArenaGrass', 'STBorkArenaDirtMud', 'STBorkArenaTerrainFace'] details []
+stsnoggletog7mapdo
+  STStogTerrain07: layers ['STStogGrass', 'STStogSnow', 'STStogRockSnow', 'STStogRockCliffs', 'STStogSnowDark'] details []
+stvanaheim09_2mapdo
+  STPQBoatTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+stthawfest05mapdo
+  PfTerrainSTBorkArena05: layers ['STBorkArenaDirtPath', 'STBorkArenaGrass', 'STBorkArenaDirtMud', 'STBorkArenaGrassBurned'] details []
+stvanaheim04mapdo
+  Terrain_STVanaheim04: layers ['STVanaheimGrassB', 'STVanaheimSand', 'STVanaheimSandDark', 'STVanaheimCliffRock'] details []
+stvanaheim09_3mapdo
+  STPQBoatTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+stpiratedemapdo
+  STDETerrain: layers ['STDERock', 'STDEDirt', 'STDEGrass'] details []
+stthawfest01mapdo
+  PfBorkArenaTerrain01: layers ['STBorkArenaDirtPath', 'STBorkArenaGrass', 'STBorkArenaDirtMud'] details []
+sttrainer02mapdo
+  STTrainer02Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+stvanaheim09_1mapdo
+  STPQBoatTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+sttrainer04mapdo
+  STTrainer04Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+sttrainer01mapdo
+  STTrainer01Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+stpiratearenamapdo
+  STDETerrainArena: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+sttrainer08mapdo
+  STTrainer04Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+stshipgraveyard01mapdo
+  STReaperShipTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+sttrainer03mapdo
+  STTrainer03Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+sandbusterlairintdo
+  TerrainSandbusterLairINT: layers ['SandbusterCaveDirt', 'SandbusterCaveDirtPile', 'SandbusterCaveBones', 'SandbusterCaveDirtGold', 'SandbusterCaveDirtMetal'] details []
+stdreadfall08mapdo
+  StDreadfallTerrain08Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+stvanaheim02mapdo
+  STPQBoatTerrain: layers ['STPQBoatDeck', 'STPQBoatDeckDark'] details []
+sttutorialmapdo
+  STDETerrainArenaTutorial: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+sttrainer06mapdo
+  STTrainer04Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+stsummer01mapdo
+  STTrainer04Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+sttrainer07mapdo
+  STTrainer04Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+sttrainer05mapdo
+  STTrainer04Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+fszipplebackdo
+  TerrainZippleBack: layers ['SchoolSand', 'BerkGrass', 'DirtTerrain', 'SchoolRock_02', 'Forest'] details []
+  TerrainZippleBack: layers ['SchoolSand', 'BerkGrass', 'DirtTerrain', 'SchoolRock_02', 'Forest'] details []
+  TerrainZippleBack: layers ['SchoolSand', 'BerkGrass', 'DirtTerrain', 'SchoolRock_02', 'Forest'] details []
+stnightlight01mapdo
+  STTrainer02Terrain: layers ['STDEArenaRockGround', 'STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark', 'STDEStoneFloor', 'STDERock'] details []
+stdreadfall06mapdo
+  StDreadfallTerrain06Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+farmingdreadfalldo
+  TerrainFarmDreadfall: layers ['FTUEDirt', 'MudrakerGrassBurnt'] details ['FarmDFGrassAlpha']
+stdreadfall05mapdo
+  StDreadfallTerrain05Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+stdreadfall07mapdo
+  StDreadfallTerrain07Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+hubdreadfallracetrackdo
+  TerrainRaceTrack17Dreadfall: layers ['Track17DirtDark', 'Track17RockCliff', 'Track17RockCoral', 'Track17DirtLight'] details ['Track17GrassAlpha']
+stdreadfall04mapdo
+  StDreadfallTerrain04Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+berkfarmdo
+  TerrainBerkFarm: layers ['BerkGrass', 'BerkDirt', 'BerkFarmDeadGrass', 'FarmDirtField', 'BerkRockCliffs'] details []
+stdreadfall02mapdo
+  StDreadfallTerrain02Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+stdreadfall03mapdo
+  StDreadfallTerrain03Map: layers ['STDreadfallCaveDirtGreyDark', 'STDreadfallCaveDirtPath', 'STDreadfallCaveDirtDetail'] details []
+trackdo09
+  TerrainZippleBack: layers ['SchoolSand', 'BerkGrass', 'DirtTerrain', 'SchoolRock_02', 'Forest'] details []
+hubdeathsongislanddo
+  TerrainDeathsongIsland: layers ['DeathsongIslandDirtA', 'BerkGrass'] details ['GrassTuft_01']
+stprank02mapdo
+  STPrank02Terrain: layers ['STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark'] details []
+stprank03mapdo
+  PfSTPrank03Terrain: layers ['STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark'] details []
+stprank01mapdo
+  STPrank01Terrain: layers ['STDEDirt', 'STDEGrass', 'STDEArenaRockGroundBrown', 'STDEDirtDark'] details []
+mudrakerislanddo
+  MudrakerIslandTerrain: layers ['MudrakerGrass', 'MudrakerSand', 'MudrakerGrassBurnt', 'MudrakerDirtRubble', 'MudrakerDirt'] details ['grass2']
+  MudrakerIslandTerrain03: layers ['MudrakerGrass', 'MudrakerDirt', 'MudrakerDirtRubble', 'MudrakerSand'] details ['grass2']
+darkdeepdo
+  Terrain: layers ['DarkDeepRockA', 'DarkDeepDirt02', 'DarkDeepDirtDark', 'DarkDeepDirt', 'DarkDeepDirtRubble'] details []
+trackdo17
+  TerrainRaceTrack17Dreadfall: layers ['Track17DirtDark', 'Track17RockCliff', 'Track17RockCoral', 'Track17DirtLight'] details ['Track17GrassAlpha']
+strunestone07mapdo
+  STCaveTerrain: layers ['STCaveDirt', 'STCaveDirtDark'] details []
+hubvanaheimnightdo
+  PfVanaheimTerrain: layers ['VanaheimGrassB', 'VanaheimSand', 'VanaheimDirtA', 'BerkGrass', 'VanaheimGrassBRocks'] details []
+trackdo18
+  Track18Terrain: layers ['Track18DirtySnow', 'Track18SnowDirt', 'Track18CliffRock'] details []
+zipplebackislanddo
+  ZipplebackIslandSwampTerrain: layers ['FTUEMossRock', 'ZipplebackIslandGrass', 'ZipplebackIslandMud', 'ZipplebackIslandSand', 'ZipplebackIslandgrunge'] details []
+  ZipplebackIslandShoreTerrain: layers ['ZipplebackIslandMud', 'ZipplebackIslandGrass', 'ZipplebackIslandSand', 'ZipplebackIslandgrunge'] details []
+farmingthawfestdo
+  PfTerrainFarmingThawfest: layers ['FarmThawfestGrass', 'FarmThawfestDirt', 'FarmThawfestDirtDark', 'FarmThawfestGrassRocks', 'FarmThawfestRocks'] details ['FarmThawfestGrassTerrainA', 'FarmThawfestGrassTerrainB']
+hobblegruntislanddo
+  HobblegruntTerrain: layers ['HobblegruntIslandDirt', 'HobblegruntIslandGrass', 'HobblegruntRockCliffs', 'HobblegruntIslandRockDark', 'HobblegruntIslandRockShore'] details ['GrassTuft_01', 'TallGrass']
+hubftuedo
+  HubFTUETerrain: layers ['FTUEGrass', 'FTUEDirt'] details ['grass2']
+hubdragonislanddo
+  HubDragonIslandTerrain: layers ['DragonIslandDirt', 'DragonIslandShoreRock_02', 'DragonsIslandRockSurface'] details []
+shipgraveyarddo
+  ShipGraveyardTerrain: layers ['SGSand', 'SGUnderwaterCoralRock', 'ScaryRock'] details ['FSTDCoralDecalB', 'FSTDCoralDecalC', 'FSTDCoralDecalA']
+glacierislanddo
+  Terrain: layers ['ArcticSnowClean', 'ArcticDirtySnow', 'CaveRockC', 'Snow', 'FSDNIceBlock'] details []
+hubvanaheimdo
+  PfVanaheimTerrain: layers ['VanaheimGrassB', 'VanaheimSand', 'VanaheimDirtA', 'BerkGrass', 'VanaheimGrassBRocks'] details []
+hubauctionislanddo
+  HubAuctionIslandTerrain: layers ['AuctionslandDirt', 'Grass&Rock', 'BerkGrass'] details ['Grass']
+hubwilderness01do
+  Terrain: layers ['WildernessGrass', 'WildernessDirtPath', 'WildernessDirtMulch', 'WildernessDirtMud', 'WildernessShoreRocks', 'WildernessRock'] details ['WildernessGrassTerrainA']
+scuttleclawislanddo
+  ScuttleclawTerrain: layers ['SCSnow', 'SCRockCliff', 'FSDNIceWallA 1', 'FSDNIceBlock', 'IceTestA', 'BerkDirt', 'ArcticDirtySnow'] details []
+underwatervanaheimdo
+  PfHubVanaheimUnderwaterTerrain: layers ['UnderwaterCoralRock', 'VanaheimUnderwaterSand', 'SeaGround-07 diffuse', 'SeaGround-08 diffuse'] details ['FSSDCoralDecalA']
+trackdo21
+  TerrainTrack21: layers ['Track21WarlordDirtPath', 'Track21WarlordDirt', 'Track21FloorRock', 'Track21FloorStone'] details []
+hubwarlordislanddo
+  PfTerrainWarlordIsland: layers ['WarlordIslandDirtDark', 'WarlordIslandDirtPath', 'Track21FloorStone', 'RemoteIslandSandTex', 'HobblegruntIslandRockShore'] details ['WarlordGrassAlpha']
+hubauctionislandvanaheimdo
+  HubAuctionIslandTerrain: layers ['AuctionslandDirt', 'Grass&Rock', 'BerkGrass'] details ['Grass']
+hubdragonsedgedo
+  HubDragonsEdgeTerrain: layers ['DEDirt', 'DEGrass', 'DECliffRock'] details ['GrassTuft_01']
+hubcenotedo
+  CenoteIslandTerrain: layers ['CenoteIslandRockSurface', 'CenoteIslandDirt', 'CenoteIslandSand', 'CenoteJungleGround03', 'CenoteJungleGround01', 'CenoteJungleGround02'] details ['Coverground01']
+piratequeenshipdo
+  Terrain_SmallIsland: layers ['IslandUnderwaterCoralRock', 'IslandunderwaterSand', 'IslandSand'] details ['FSTDCoralDecalA', 'FSTDCoralDecalB', 'FSTDCoralDecalC']
+hubberknewdo
+  PfHubBerkNewTerrain: layers ['BerkGrass', 'BerkNewSand'] details []

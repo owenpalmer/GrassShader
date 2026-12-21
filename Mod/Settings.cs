@@ -7,7 +7,7 @@ namespace SoDMods.GrassShader;
 internal static class Settings
 {
     internal static ConfigEntry<float> Density, Height, Thickness, DrawDistance, Wind;
-    internal static ConfigEntry<bool> GroundImage;
+    internal static ConfigEntry<bool> GroundImage, Farms;
     private const float Highest = 0.8f;
 
     internal static void Bind(ConfigFile cfg)
@@ -19,6 +19,8 @@ internal static class Settings
         Wind = Range(cfg, "Wind", 0.5f, 0f, 2f, "How much the grass moves");
         GroundImage = cfg.Bind("Grass", "Grass image on the ground", true,
             "The picture of grass on the ground itself. Off: plain green under the blades (they grow in the same places)");
+        Farms = cfg.Bind("Grass", "Grass on farm plots", true,
+            "Blades on the farm's grid, where the plots and buildings go. Off: the grid stays bare (the rest of the farm keeps its grass)");
     }
 
     private static ConfigEntry<float> Range(ConfigFile cfg, string key, float value, float min, float max, string what) =>

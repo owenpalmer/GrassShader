@@ -9,3 +9,5 @@ unity/obj/
 unity/*.csproj
 unity/*.sln
 unity/build/
+ground-survey/maps/
+ground-survey/*.log

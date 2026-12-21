@@ -19,13 +19,34 @@ namespace SoDMods.GrassShader;
 /// for that camera only (Graphics.DrawMesh): nothing is added to the scene, and cameras that other mods render by hand
 /// (WaterShader's reflection) don't get any grass. Scans for 15 s after each scene load, since scenery can appear after the scene.
 /// </summary>
-public static class Grass
+public static partial class Grass
 {
     private const string BundleName = "grassshader", ShaderName = "GrassShader/Geometry Grass", SpaceShaderName = "GrassShader/Space Above";
     /// <summary>The pictures of grass on the game's ground (Old Berk's, which the School and others share, and New Berk's).
     /// Two kinds of material have one: all grass, or painted with a second texture, with a blend map that says which is
     /// where (0: _MainTex, red: _SecondaryTex).</summary>
-    private static readonly string[] GrassTextures = { "BerkGrass", "BerkNewGrass01" };
+    private static readonly string[] GrassTextures =
+    {
+        "BerkGrass", "BerkNewGrass01", "FarmThawfestGrass", "MudrakerGrassBurnt", "VanaheimGrassB",
+        // terrains' (the hubs', then the stunt maps')
+        "TradewindIslandGrassDeadTex", "BerkFarmDeadGrass", "PSGrass",
+        "STStogGrass", "STBorkArenaGrass", "STDEGrass", "STZBSwampGrass", "STVanaheimGrassB", "STArenaTerrainDeadGrass",
+        // the other zones' (ground-survey/textures.md), being tried
+        "BerkNewGrass", "VanaheimGrassA", "ZipplebackIslandGrass", "HobblegruntIslandGrass", "MudrakerGrass",
+        "TradewindIslandGrassTex", "WildernessGrass", "DEGrass", "FTUEGrass", "FarmDFGrassDead", "FarmDFGrassDeadEdge",
+        "Track01Grass", "RaceTrack19Grass", "ThawfestTrackGrass", "STZGrass", "MazeBorkGrass", "SMGrass",
+    };
+    /// <summary>Grass that should look like its ground rather than fresh (Dreadfall's dead grass): brightness, dry blades,
+    /// light and dark patches, in place of the shader's.</summary>
+    private static readonly Dictionary<string, (float Bright, float Dry, float Patches)> Looks = new()
+    {
+        ["FarmDFGrassDead"] = (0.8f, 0.6f, 0.5f),
+        ["FarmDFGrassDeadEdge"] = (0.8f, 0.6f, 0.5f),
+        ["MudrakerGrassBurnt"] = (0.8f, 0.6f, 0.5f),    // the Dreadfall farm's terrain
+        ["TradewindIslandGrassDeadTex"] = (1.1f, 0.5f, 0.4f),
+        ["BerkFarmDeadGrass"] = (1.1f, 0.5f, 0.4f),
+        ["STArenaTerrainDeadGrass"] = (1.1f, 0.5f, 0.4f),
+    };
     private const float Ahead = 12f;            // metres further than they're drawn that cubes are made
     private const float KeepFor = 20f;          // seconds a cube stays after it was last near
     private const double Budget = 1.5;          // milliseconds a frame for making them
@@ -34,7 +55,11 @@ public static class Grass
 
     private sealed class Field
     {
-        internal MeshRenderer Ground;
+        internal MeshRenderer Ground;   // a model's, or
+        internal Terrain Terrain;       // a terrain's (its grass billboards are turned off while it has blades)
+        internal float DetailsBefore;
+        internal Texture2D OwnMask;     // made here (a terrain's paint), destroyed with the field
+        internal Matrix4x4 ToWorld;
         internal int Slot;              // which of its materials is the grassy one
         internal string Image;          // which of that one's textures is the grass
         internal Mesh Shape;
@@ -43,6 +68,11 @@ public static class Grass
         internal Bounds Bounds;
         internal Tuft[] Tufts;
         internal MaterialPropertyBlock Before;   // the ground's own properties, while its image is off
+
+        internal bool Gone => Terrain is null ? Ground == null : Terrain == null;
+        internal GameObject Object => Terrain is null ? Ground.gameObject : Terrain.gameObject;
+        internal bool Shown => !Gone && (Terrain is null ? Ground.enabled : Terrain.enabled) && Object.activeInHierarchy;
+        internal string Name => Gone ? "(gone)" : Object.name;
     }
 
     /// <summary>One cube's grass.</summary>
@@ -84,7 +114,15 @@ public static class Grass
 
         Camera.CameraCallback preCull = PreCull;
         UnityAction<Scene, LoadSceneMode> loaded = (_, _) => ScanSoon();
-        EventHandler<SettingChangedEventArgs> changed = (_, _) => { foreach (Field f in fields) Apply(f); };
+        EventHandler<SettingChangedEventArgs> changed = (_, e) =>
+        {
+            if (e.ChangedSetting == Settings.Farms)
+            {
+                Clear(_ => true);
+                ScanSoon();
+            }
+            foreach (Field f in fields) Apply(f);
+        };
         Camera.onPreCull += preCull;
         SceneManager.sceneLoaded += loaded;
         cfg.SettingChanged += changed;
@@ -94,6 +132,7 @@ public static class Grass
             SceneManager.sceneLoaded -= loaded;
             cfg.SettingChanged -= changed;
             Clear(_ => true);
+            Shape.Clear(all: true);
             foreach (Texture2D t in plain.Values) Destroy(t);
             plain.Clear();
             Destroy(noise);
@@ -115,7 +154,26 @@ public static class Grass
     /// <summary>Where grass grows right now.</summary>
     public static string State => fields.Count == 0 ? "no grass here"
         : $"{fields.Count} grounds, {fields.Sum(f => f.Tufts.Count(t => t.Mesh != null))} of {fields.Sum(f => f.Tufts.Length)} cubes made: "
-            + string.Join(", ", fields.Select(f => f.Ground != null ? f.Ground.name : "(gone)"));
+            + string.Join(", ", fields.Select(f => f.Name));
+
+    /// <summary>A farm zone (FarmingDO, FarmingThawfestDO, ...), where grass can be switched off.</summary>
+    private static bool OnFarm => SceneManager.GetActiveScene().name.StartsWith("Farming", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>With grass on farms off, the farm's grid (its build area: PfFarmDreadfallBuildArea, the Thawfest farm's
+    /// FarmBuildArea...) stays bare; the rest of the farm keeps its grass.</summary>
+    private static void FarmGrid()
+    {
+        Patches.Bare.Clear();
+        if (Settings.Farms.Value || !OnFarm) return;
+        foreach (MeshRenderer r in UnityEngine.Object.FindObjectsOfType<MeshRenderer>())
+        {
+            bool grid = false;
+            for (Transform t = r.transform; t != null && !grid; t = t.parent) grid = t.name.Contains("BuildArea");
+            if (!grid) continue;
+            Bounds b = r.bounds;
+            Patches.Bare.Add(new Rect(b.min.x, b.min.z, b.size.x, b.size.z));
+        }
+    }
 
     /// <summary>The materials, for trying values with `sod eval`.</summary>
     public static IEnumerable<Material> Materials => fields.Select(f => f.Material);
@@ -128,7 +186,16 @@ public static class Grass
 
     private static string Scan()
     {
-        Clear(f => f.Ground == null);
+        Clear(f => f.Gone);
+        Shape.Clear();
+        FarmGrid();
+        foreach (Terrain t in Terrain.activeTerrains)
+            if (!fields.Any(f => f.Terrain == t))
+                foreach (Field f in GrowTerrain(t))
+                {
+                    fields.Add(f);
+                    Plugin.Log.LogInfo($"grass on terrain {t.name} ({f.Material.GetTexture("_GroundTexture").name}): {f.Tufts.Length} cubes");
+                }
         foreach (MeshRenderer r in UnityEngine.Object.FindObjectsOfType<MeshRenderer>())
         {
             Material[] materials = r.sharedMaterials;
@@ -136,9 +203,11 @@ public static class Grass
             {
                 if (!Grassy(materials[slot], out string image, out Texture mask, out bool painted) || fields.Any(f => f.Ground == r && f.Slot == slot)) continue;
                 var collider = r.GetComponent<MeshCollider>();
-                Mesh shape = collider != null ? collider.sharedMesh : null;
-                // its collider has to be the same model, and what moves can't have grass
-                if (!r.isPartOfStaticBatch || shape == null || !shape.isReadable || shape.subMeshCount != materials.Length || shape.uv.Length != shape.vertexCount
+                // its collider has to be the same model, and what moves can't have grass; a collider that can't be read is
+                // read back from the graphics card
+                if (!r.isPartOfStaticBatch || collider == null) continue;
+                Mesh shape = Shape.Readable(collider.sharedMesh);
+                if (shape == null || shape.subMeshCount != materials.Length || shape.uv.Length != shape.vertexCount
                     || r.lightmapIndex < 0 || r.lightmapIndex >= LightmapSettings.lightmaps.Length) continue;
                 Field f = Grow(r, slot, shape, image, mask, painted);
                 fields.Add(f);
@@ -168,11 +237,28 @@ public static class Grass
         return painted || Is("_MainTex");
     }
 
+    /// <summary>The ground's lightmap, and the wind.</summary>
+    private static void Lit(Material m, int index, Vector4 scaleOffset)
+    {
+        Texture2D lightmap = LightmapSettings.lightmaps[index].lightmapColor;
+        m.SetTexture("_GroundLightmap", lightmap);
+        m.SetVector("_GroundLightmapST", scaleOffset);
+        // how Unity packs lightmaps, by format: DXT5 is RGBM (up to 5 in gamma space), DXT1 is half brightness
+        m.SetFloat("_LightmapRange", lightmap.format == TextureFormat.DXT5 ? 5 : 0);
+        m.SetTexture("_WindDistortionMap", noise);
+    }
+
     private static Field Grow(MeshRenderer r, int slot, Mesh shape, string image, Texture mask, bool painted)
     {
         Material ground = r.sharedMaterials[slot];
         var m = new Material(shader) { name = "GrassShader " + r.name, hideFlags = HideFlags.DontSave };
         m.SetTexture("_GroundTexture", ground.GetTexture(image));
+        if (Looks.TryGetValue(ground.GetTexture(image).name, out var look))
+        {
+            m.SetFloat("_Bright", look.Bright);
+            m.SetFloat("_Dry", look.Dry);
+            m.SetFloat("_Patches", look.Patches);
+        }
         m.SetTextureScale("_GroundTexture", ground.GetTextureScale(image));
         m.SetTextureOffset("_GroundTexture", ground.GetTextureOffset(image));
         m.SetTexture("_GrassMask", mask != null ? mask : Texture2D.blackTexture);   // black: all grass
@@ -182,14 +268,9 @@ public static class Grass
             Vector4 ramp = m.GetVector("_MaskRamp");
             m.SetVector("_MaskRamp", new Vector4(1 - ramp.x, 1 - ramp.y));
         }
-        Texture2D lightmap = LightmapSettings.lightmaps[r.lightmapIndex].lightmapColor;
-        m.SetTexture("_GroundLightmap", lightmap);
-        m.SetVector("_GroundLightmapST", r.lightmapScaleOffset);
-        // how Unity packs lightmaps, by format: DXT5 is RGBM (up to 5 in gamma space), DXT1 is half brightness
-        m.SetFloat("_LightmapRange", lightmap.format == TextureFormat.DXT5 ? 5 : 0);
-        m.SetTexture("_WindDistortionMap", noise);
-        var f = new Field { Ground = r, Slot = slot, Image = image, Shape = shape, Material = m, Bounds = r.bounds };
-        f.Patches = new Patches(shape, slot, r.transform.localToWorldMatrix, m.GetFloat("_MinUp"));
+        Lit(m, r.lightmapIndex, r.lightmapScaleOffset);
+        var f = new Field { Ground = r, Slot = slot, Image = image, Shape = shape, Material = m, Bounds = r.bounds, ToWorld = r.transform.localToWorldMatrix };
+        f.Patches = new Patches(shape, slot, f.ToWorld, m.GetFloat("_MinUp"));
         f.Tufts = f.Patches.Cubes.Keys.Select(c => new Tuft { Cube = c, Bounds = Patches.Around(c) }).ToArray();
         Apply(f);
         return f;
@@ -267,10 +348,10 @@ public static class Grass
     private static void KeepClear(Field f, Tuft t)
     {
         if (spaceShader == null) return;
-        List<Space.Thing> standing = Space.Standing(f.Ground, t.Bounds);
+        List<Space.Thing> standing = Space.Standing(f.Object, f.Ground, t.Bounds);
         if (t.Space != null && t.Space.IsCreated() && t.Standing == standing.Count) return;
         Release(t.Space);
-        t.Space = Space.Map(spaceShader, t.Mesh, t.Bounds, f.Ground, f.Shape, f.Slot, standing, out Vector4 rect);
+        t.Space = Space.Map(spaceShader, t.Mesh, t.Bounds, f.ToWorld, f.Ground, f.Shape, f.Slot, standing, out Vector4 rect);
         t.Standing = standing.Count;
         t.Properties.SetTexture("_Space", t.Space);
         t.Properties.SetVector("_SpaceRect", rect);
@@ -289,6 +370,12 @@ public static class Grass
         foreach (Field f in fields.Where(f => which(f)))
         {
             ShowImage(f, true);
+            if (f.Terrain != null) f.Terrain.detailObjectDensity = Math.Max(f.Terrain.detailObjectDensity, f.DetailsBefore);   // a terrain can have more fields
+            if (f.Terrain is not null)
+            {
+                Destroy(f.Shape);
+                Destroy(f.OwnMask);
+            }
             Destroy(f.Material);
             foreach (Tuft t in f.Tufts) Drop(t);
         }
@@ -320,8 +407,14 @@ public static class Grass
         float far = Settings.DrawDistance.Value + Settings.Reach;
         foreach (Field f in fields)
         {
-            if (f.Ground == null || !f.Ground.enabled || !f.Ground.gameObject.activeInHierarchy || !Within(f.Bounds, eye, far + Ahead)) continue;
-            int layer = f.Ground.gameObject.layer;
+            // the game sets the terrain's billboards again after a zone loads and when the quality changes (GameDataConfig)
+            if (f.Terrain is not null && f.Terrain != null && f.Terrain.detailObjectDensity != 0)
+            {
+                f.DetailsBefore = f.Terrain.detailObjectDensity;
+                f.Terrain.detailObjectDensity = 0;
+            }
+            if (!f.Shown || !Within(f.Bounds, eye, far + Ahead)) continue;
+            int layer = f.Object.layer;
             if ((cam.cullingMask & 1 << layer) == 0) continue;
             foreach (Tuft t in f.Tufts)
             {

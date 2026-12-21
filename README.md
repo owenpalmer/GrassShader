@@ -3,15 +3,33 @@
 Real grass blades for School of Dragons (SoDOff), as a BepInEx mod: they grow wherever the game's own ground is painted as
 grass, and never on the paths.
 
-The ground is found by its texture, not by name: every model in the loaded zone that wears one of `Grass.GrassTextures`.
+The ground is found by its texture, not by name: every model in the loaded zone that wears one of `Grass.GrassTextures`,
+and every Unity terrain with one of them as a painted layer.
 
 - `BerkGrass`, in at least 23 of the game's 247 maps: Old Berk (37 models: the paths, the Great Hall's terraces, the cliff
   ledges, both towers' rocks, the mountain top, the sea stacks and the islands all around), the School, the Training Academy,
-  the Lookout, Berk's docks and farm, some race tracks. Checked so far: Old Berk, the School, the Training Academy.
-- `BerkNewGrass01`: New Berk, all of it (33 grounds). It has two path masks of its own that work like Old Berk's.
+  the Lookout, Berk's docks and farm, some race tracks; and a terrain layer in New Berk, Vanaheim, Deathsong, the Auction
+  Island and the Berk farm.
+- `BerkNewGrass01`: New Berk's models (33 grounds). It has two path masks of its own that work like Old Berk's.
+- Each island's own: Vanaheim, Zippleback, Hobblegrunt, Mudraker, Tradewind, the Wilderness, Dragon's Edge, the opening
+  island (FTUE), and the Thawfest and Dreadfall farms; a few race tracks, stunt maps and mazes (not tried yet).
 
-Other grass textures (Dragon's Edge's `DEGrass`, ...) stay bare; adding one is adding its name, if its mask is painted the same
-way. MapModels' `preview/assets` shows which map uses which. The Hidden World has no grass ground, only ready-made blue tufts.
+Checked in the game: Old Berk, the School, the Training Academy, New Berk, Vanaheim, Zippleback, Hobblegrunt, Mudraker,
+Tradewind, the Wilderness, Deathsong, the Berk farm and both event farms; Dragon's Edge, the Auction Island and FTUE only partly.
+
+`ground-survey/` is how they were found: `textures.md` lists every texture on walkable model ground in 231 of the maps (16 are
+encrypted), with area and maps (`ground.py`, then `textures.py`); `terrains.txt` every map's terrains, their layers and
+billboard grass (`terrains.py`). Both read the map bundles (MapModels' extractor), not the running game. Moss, rock and the
+ready-made tufts (`*_Alpha`) are left out; the Hidden World has no grass ground, only blue tufts.
+
+- **Terrains**: blades grow where a grass layer is painted, and where the terrain's own billboard grass stood (a metre or so
+  around each); the billboards are turned off (the game turns them on again after a zone loads, so this is checked every
+  frame). Many islands are models laid over a terrain, whose hidden parts are baked black: only the terrain that is the top
+  surface seen from above gets grass. The shape is made from the heightmap, only where there's grass (the game is 32-bit, and
+  New Berk's whole terrain crashed it).
+- **Looks**: dead and burnt grass (the Dreadfall farm, Tradewind's dry patches) gets darker, drier blades (`Grass.Looks`).
+- Models whose collider mesh the game didn't keep readable (Vanaheim's, the Dreadfall farm's) are read back from the graphics
+  card (`Mod/Shape.cs`).
 
 The shader is [Velorexe's geometry grass shader](https://github.com/Velorexe/unity-geometry-grass-shader) (public domain),
 changed for this game: the graphics card cuts the ground into small triangles and makes one blade per triangle.
@@ -42,7 +60,8 @@ a property on the renderer, taken off again).
 ## Settings (Mods tab, live)
 
 Density (blades per square metre), height, thickness, draw distance, wind, and whether the ground shows its own grass
-image (off: plain green in the image's average colour; the mask still decides where blades grow). The mod's switch turns it
+image (off: plain green in the image's average colour; the mask still decides where blades grow), and grass on farm plots
+(off: the farm's grid, its `...BuildArea`, stays bare; the rest of the farm keeps its grass). The mod's switch turns it
 all off and on. The windows' backgrounds are hidden while these settings are open (ModSettings' `SeeThroughSettings`).
 
 Far blades are never thinner than about a pixel, so a low thickness only shows close by.
@@ -75,6 +94,8 @@ rock (nearly nothing before), 7 ms on an island's slope. In the School: 6 ms by 
 
 - The ground is cut as finely far away as close by, and the blades that aren't wanted there are thrown away again.
 - Ground that isn't part of a static batch, or whose collider is another model, gets no grass.
+- Terrains with billboard grass but no grass layer keep their billboards (the Warlord island, the Dreadfall race track, Cenote).
+- Under trees a terrain gets grass (leaves have no colliders to cover it).
 - In shallow water the blades stand in it like reeds (the School's pond).
 - No light from torches on the blades (the shader's additive lights pass is left out: it would draw the grass again per
   light), and blades cast no shadows.
@@ -99,6 +120,8 @@ Ubuntu: WaterShader's `UNITY-LINUX.md`. The test spots are the scenarios `grass-
 - `Mod/Patches.cs`: cuts one cube of the ground mesh into even pieces (at most 2 m), with buffers it reuses: garbage made
   while flying cost a 70 ms stop every few seconds. The visible mesh is part of a static batch and can't be read, so the
   shape comes from the MeshCollider's mesh.
+- `Mod/Terrains.cs`: grass on Unity terrains (the shape from the heightmap, the mask from the paint and the billboards).
+- `Mod/Shape.cs`: a readable copy of a mesh the game didn't keep readable, read back from the graphics card.
 - `Mod/Space.cs` (with `SpaceAbove.shader`): the map of the free height over a cube's ground.
 - `Mod/Wind.cs`: the noise texture for gusts and colour patches. `Mod/Settings.cs`: the settings.
 - `unity/Assets/GrassShader/`: `CustomTessellation.cginc` (how finely each piece is cut; drops the ones that can't show),
