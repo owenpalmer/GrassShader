@@ -22,7 +22,7 @@ a property on the renderer, taken off again).
 
 Density (blades per square metre), height, thickness, draw distance, wind, and whether the ground shows its own grass
 image (off: plain green in the image's average colour; the mask still decides where blades grow). The mod's switch turns it
-all off and on.
+all off and on. The windows' backgrounds are hidden while these settings are open (ModSettings' `SeeThroughSettings`).
 
 Far blades are never thinner than about a pixel, so a low thickness only shows close by.
 
