@@ -5,6 +5,13 @@ namespace SoDMods.GrassShader;
 /// <summary>The noise texture gusts and colour patches are read from: smooth, and it repeats without a seam.</summary>
 internal static class Wind
 {
+    private static float[] sortedY;
+
+    /// <summary>The value of the noise's second channel that this share of the texture is under (the noise bunches up
+    /// around the middle, so a threshold moved evenly doesn't take an even share away).</summary>
+    internal static float Quantile(float share) =>
+        sortedY == null ? share : sortedY[Mathf.Clamp(Mathf.RoundToInt(share * (sortedY.Length - 1)), 0, sortedY.Length - 1)];
+
     internal static Texture2D Noise(int size, int seed)
     {
         var state = new System.Random(seed);
@@ -32,6 +39,8 @@ internal static class Wind
             for (int i = 0; i < sum.Length; i++) sum[i] = (sum[i] - min) / (max - min);
             channels[c] = sum;
         }
+        sortedY = (float[])channels[1].Clone();
+        System.Array.Sort(sortedY);
         var pixels = new Color[size * size];
         for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(channels[0][i], channels[1][i], 0, 1);
         var t = new Texture2D(size, size, TextureFormat.RGBA32, false, true)

@@ -15,6 +15,7 @@ float _BladeWidth;
 float _DepthPixels;             // blades thinner than this many pixels are left out of the depth texture
 float _DensityShare;            // of _Density (grass in snow: fewer)
 float _Clumps;                  // grass in snow: where the coarse noise is under this, the ground is bare; 0: no clumps
+float _ClumpFine;              // inside a clump, bare where the fine noise is under this (soft edge 0.2 wide)
 float _ClumpMargin;             // how much the coarse noise can rise inside a patch past its corners, edges and middle
 sampler2D _WindDistortionMap;
 
@@ -28,7 +29,7 @@ float Clump(float3 world)
 {
 	if (_Clumps <= 0) return 1;
 	float fine = tex2Dlod(_WindDistortionMap, float4(world.xz / 2.3 + 0.31, 0, 0)).x;
-	return Region(Coarse(world)) * saturate((fine - 0.35) / 0.2);
+	return Region(Coarse(world)) * saturate((fine - _ClumpFine) / 0.2);
 }
 
 /// How far away this pass draws blades.

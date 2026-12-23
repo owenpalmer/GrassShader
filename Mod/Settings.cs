@@ -11,6 +11,7 @@ internal static class Settings
 {
     internal sealed class Kind
     {
+        internal ConfigEntry<bool> Show;
         internal ConfigEntry<float> Density, Height, Thickness, DrawDistance, Wind;
         /// <summary>The farthest a blade gets from its root (m): the tallest one, bent over.</summary>
         internal float Reach => Height.Value * 2f;
@@ -24,18 +25,18 @@ internal static class Settings
 
     internal static void Bind(ConfigFile cfg)
     {
-        Green = BindKind(cfg, GreenSection, 60f, 0.25f, 2.2f, 30f, 0.5f);
+        Green = BindKind(cfg, GreenSection, 200f, 0.4f, 6f, 90f, 1.2f);
         GroundImage = cfg.Bind(GreenSection, "Grass image on the ground", true,
             "The picture of grass on the ground itself. Off: plain green under the blades (they grow in the same places)");
         Farms = cfg.Bind(GreenSection, "Grass on farm plots", true,
             "Blades on the farm's grid, where the plots and buildings go. Off: the grid stays bare (the rest of the farm keeps its grass)");
 
-        Snowy = BindKind(cfg, SnowySection, 36f, 0.15f, 2.2f, 30f, 0.5f);
-        Frost = Range(cfg, SnowySection, "Frost", 0.9f, 0f, 1f, "How white the blades are, most at the tips");
-        Weigh = Range(cfg, SnowySection, "Weighed down by snow", 0.5f, 0f, 1f,
+        Snowy = BindKind(cfg, SnowySection, 200f, 0.4f, 6f, 90f, 0.5f);
+        Frost = Range(cfg, SnowySection, "Frost", 1f, 0f, 1f, "How white the blades are, most at the tips");
+        Weigh = Range(cfg, SnowySection, "Weighed down by snow", 1f, 0f, 1f,
             "0: the blades stand up. Higher: the snow bends them over, down to lying flat with the tips hanging");
-        Clumps = Range(cfg, SnowySection, "Bare snow between tufts", 0f, 0f, 0.8f,
-            "0: grass all over the snowy ground. Higher: it grows in clumps, with more and more bare snow between them");
+        Clumps = Range(cfg, SnowySection, "Bare snow between tufts", 0.3f, 0f, 1f,
+            "0: grass all over the snowy ground. Higher: it grows in clumps, with more and more bare snow between them (about this share of the ground)");
         foreach (string key in new[] { "Grass image on the ground", "Grass on farm plots", "Grass on farms" })
             Forget(cfg, "Grass", key);
         cfg.Save();
@@ -56,6 +57,7 @@ internal static class Settings
         bool green = section == GreenSection;
         return new Kind
         {
+            Show = cfg.Bind(section, "Show", true, green ? "Blades on green grass ground" : "Blades on snowy ground (Snoggletog)"),
             Density = Range(cfg, section, "Density", green ? Old("Density", density) : density, 1f, 200f, "Blades per square metre (more is slower)"),
             Height = Range(cfg, section, "Height", green ? Old("Height", height) : height, 0.05f, Highest, "How tall the grass is (metres)"),
             Thickness = Range(cfg, section, "Thickness", green ? Old("Thickness", thickness) : thickness, 0.5f, 10f, "How wide each blade is (centimetres)"),
@@ -95,7 +97,12 @@ internal static class Settings
         m.SetFloat("_Reach", k.Reach);
         if (!snowy) return;
         m.SetFloat("_Frost", Frost.Value);
-        m.SetFloat("_Clumps", Clumps.Value);
+        // Bare where the coarse noise is under a threshold, with a soft edge 0.15 wide: the threshold is the noise value
+        // that share of the ground is under, less half the edge, so 0 takes nothing away and it grows evenly from there.
+        // The small gaps between tufts inside a clump fade in over the first 40%.
+        float bare = Clumps.Value;
+        m.SetFloat("_Clumps", bare <= 0 ? 0 : Wind.Quantile(bare) - 0.075f);
+        m.SetFloat("_ClumpFine", Mathf.Lerp(-0.25f, 0.35f, Mathf.Clamp01(bare / 0.4f)));
         m.SetFloat("_Weigh", Weigh.Value);
     }
 

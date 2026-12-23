@@ -89,16 +89,21 @@ a property on the renderer, taken off again).
 
 ## Settings
 
-Two sections. **Green grass**: density (blades per square metre), height, thickness, draw distance, wind, whether the
+Two sections, each with a **Show** toggle for its blades. **Green grass**: density (blades per square metre), height, thickness, draw distance, wind, whether the
 ground shows its own grass image (off: plain green in the image's average colour; the mask still decides where blades
 grow), and grass on farm plots (off: the farm's grid, its `...BuildArea`, stays bare; the rest of the farm keeps its
 grass). **Snowy grass** (Snoggletog's snow, `Grass.Snow`): its own density, height, thickness, draw distance and wind,
 frost (how white the blades are, most at the tips), weighed down by snow (0: upright; 1: curled over flat, tips
-hanging; the blades bend in an arc of their own length and sway less) and bare snow between tufts (0: grass all over; higher: clumps). The
+hanging; the blades bend in an arc of their own length and sway less) and bare snow between tufts (0: grass all over; higher: clumps, with about that share of the ground bare: the slider
+picks the noise value that share of the ground is under, since the noise bunches up around the middle, and the small
+gaps between tufts fade in over its first 40%). The
 settings that used to be in `[Grass]` carry over to Green grass. The mod's switch turns it
 all off and on. The eye in the popup's corner hides the windows' backgrounds, to watch the grass change.
 
 Far blades are never thinner than about a pixel, so a low thickness only shows close by.
+
+Defaults: both kinds 200 blades per m2, 0.4 m tall, 6 cm thick, drawn to 90 m; wind 1.2 on green grass and 0.5 in snow;
+frost 1, weighed down by snow 1, bare snow between tufts 0.3. A settings file already there keeps its own values.
 
 ## Frame time
 
@@ -108,7 +113,7 @@ grass in turn, median of 9; differences under about 0.5 ms are noise):
 | Blades per m2 | Draw distance | Screen | Without | With | Grass |
 |---|---|---|---|---|---|
 | 12 | 30 m | 960x600 | 4.6 ms | 5.0 ms | +0.4 ms |
-| **60** (default) | **30 m** | 960x600 | 8.5 ms | 9.8 ms | +1.3 ms |
+| 60 (the old default) | 30 m | 960x600 | 8.5 ms | 9.8 ms | +1.3 ms |
 | 120 | 60 m | 960x600 | 7.8 ms | 10.2 ms | +2.5 ms |
 | 200 | 60 m | 960x600 | 7.6 ms | 11.2 ms | +3.6 ms |
 | 60 | 30 m | 1920x1200 | 21.7 ms | 22.5 ms | +0.8 ms |

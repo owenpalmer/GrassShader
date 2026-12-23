@@ -321,7 +321,8 @@ public static partial class Grass
     private static void Apply(Field f)
     {
         Settings.Push(f.Material, f.Snowy);
-        ShowImage(f, Settings.GroundImage.Value || f.Snowy);
+        // the plain ground goes with the blades: hidden blades, the ground's own image
+        ShowImage(f, Settings.GroundImage.Value || f.Snowy || !Shows(f));
     }
 
     /// <summary>
@@ -429,7 +430,7 @@ public static partial class Grass
                 f.DetailsBefore = f.Terrain.detailObjectDensity;
                 f.Terrain.detailObjectDensity = 0;
             }
-            if (!f.Shown || !Within(f.Bounds, eye, far + Ahead)) continue;
+            if (!f.Shown || !Shows(f) || !Within(f.Bounds, eye, far + Ahead)) continue;
             int layer = f.Object.layer;
             if ((cam.cullingMask & 1 << layer) == 0) continue;
             foreach (Tuft t in f.Tufts)
@@ -454,6 +455,9 @@ public static partial class Grass
             foreach (Tuft t in f.Tufts)
                 if (t.Mesh != null && now - t.Near > KeepFor) Drop(t);
     }
+
+    /// <summary>Whether this kind of grass (green or snowy) is switched on.</summary>
+    private static bool Shows(Field f) => (f.Snowy ? Settings.Snowy : Settings.Green).Show.Value;
 
     /// <summary>Bounds.SqrDistance without the call into Unity (there can be thousands of cubes).</summary>
     private static bool Within(in Bounds b, Vector3 p, float distance)
