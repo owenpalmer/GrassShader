@@ -93,7 +93,8 @@ Two sections. **Green grass**: density (blades per square metre), height, thickn
 ground shows its own grass image (off: plain green in the image's average colour; the mask still decides where blades
 grow), and grass on farm plots (off: the farm's grid, its `...BuildArea`, stays bare; the rest of the farm keeps its
 grass). **Snowy grass** (Snoggletog's snow, `Grass.Snow`): its own density, height, thickness, draw distance and wind,
-frost (how white the blades are, most at the tips) and bare snow between tufts (0: grass all over; higher: clumps). The
+frost (how white the blades are, most at the tips), weighed down by snow (0: upright; 1: curled over flat, tips
+hanging; the blades bend in an arc of their own length and sway less) and bare snow between tufts (0: grass all over; higher: clumps). The
 settings that used to be in `[Grass]` carry over to Green grass. The mod's switch turns it
 all off and on. The eye in the popup's corner hides the windows' backgrounds, to watch the grass change.
 

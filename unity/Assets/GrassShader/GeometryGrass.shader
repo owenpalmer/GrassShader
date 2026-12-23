@@ -49,6 +49,7 @@ Shader "GrassShader/Geometry Grass"
         _ClumpMargin ("Coarse noise's rise inside a patch", Float) = 0.08
         _HeightShare ("Height (share of the setting)", Float) = 1
         _DensityShare ("Density (share of the setting)", Float) = 1
+        _Weigh ("Weighed down by snow (0 upright, 1 flat)", Range(0, 1)) = 0
     }
 
     SubShader

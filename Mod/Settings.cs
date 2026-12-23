@@ -18,7 +18,7 @@ internal static class Settings
 
     internal static Kind Green, Snowy;
     internal static ConfigEntry<bool> GroundImage, Farms;
-    internal static ConfigEntry<float> Frost, Clumps;
+    internal static ConfigEntry<float> Frost, Clumps, Weigh;
     private const float Highest = 0.8f;
     private const string GreenSection = "Green grass", SnowySection = "Snowy grass";
 
@@ -32,6 +32,8 @@ internal static class Settings
 
         Snowy = BindKind(cfg, SnowySection, 36f, 0.15f, 2.2f, 30f, 0.5f);
         Frost = Range(cfg, SnowySection, "Frost", 0.9f, 0f, 1f, "How white the blades are, most at the tips");
+        Weigh = Range(cfg, SnowySection, "Weighed down by snow", 0.5f, 0f, 1f,
+            "0: the blades stand up. Higher: the snow bends them over, down to lying flat with the tips hanging");
         Clumps = Range(cfg, SnowySection, "Bare snow between tufts", 0f, 0f, 0.8f,
             "0: grass all over the snowy ground. Higher: it grows in clumps, with more and more bare snow between them");
         foreach (string key in new[] { "Grass image on the ground", "Grass on farm plots", "Grass on farms" })
@@ -94,6 +96,7 @@ internal static class Settings
         if (!snowy) return;
         m.SetFloat("_Frost", Frost.Value);
         m.SetFloat("_Clumps", Clumps.Value);
+        m.SetFloat("_Weigh", Weigh.Value);
     }
 
     /// <summary>How far from the eye any grass is drawn, blades included (m).</summary>

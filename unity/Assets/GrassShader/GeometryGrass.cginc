@@ -20,6 +20,7 @@ float _Bright, _Foot, _Patches, _Dry;
 // much, and its colour: alpha 0 is the ground's), height (clumps and density: CustomTessellation.cginc)
 float4 _Tint, _FrostColor;
 float _Frost, _HeightShare;
+float _Weigh;                   // snow on the blades: 0 upright, 1 curled over flat with the tips hanging down
 
 struct geometryOutput
 {
@@ -68,6 +69,14 @@ void Emit(inout TriangleStream<geometryOutput> stream, float3 world, float2 insi
     stream.Append(o);
 }
 
+/// A point t of the way up a blade of this length bent into an arc whose tip points `bend` radians from upright.
+float3 Arc(float t, float length, float bend, float3 forward)
+{
+    if (bend < 0.01) return float3(0, length * t, 0);
+    float a = bend * t;
+    return float3(0, length * sin(a) / bend, 0) + forward * (length * (1 - cos(a)) / bend);
+}
+
 [maxvertexcount(BLADE_SEGMENTS * 2 + 1)]
 void geo(triangle vertexOutput IN[3], inout TriangleStream<geometryOutput> stream)
 {
@@ -108,6 +117,11 @@ void geo(triangle vertexOutput IN[3], inout TriangleStream<geometryOutput> strea
     float gust = tex2Dlod(_WindDistortionMap, float4(gustUv, 0, 0)).x;
     float shiver = sin(_Time.y * lerp(3, 6, r3.x) + r3.z * UNITY_TWO_PI) * 0.12;
     lean.xz += _WindDirection.xy * (gust * gust * 1.6 + shiver * gust) * _WindStrength * height;
+    // weighed down by snow: the blade curls over in an arc (the same length), each a little differently; stiff, so the
+    // wind and the usual lean move it less
+    float bend = _Weigh * lerp(0.55, 1, r3.z) * 2.6;                                // tip angle from upright, up to 150 degrees
+    float3 forward = float3(-side.z, 0, side.x);
+    lean *= 1 - 0.75 * _Weigh;
     lean *= min(1, 0.95 * height / max(length(lean), 1e-4));                        // it can't reach past its own length
     float drop = min(dot(lean, lean) / max(2 * height, 1e-3), 0.6 * height);        // bending keeps its length, about
 
@@ -133,11 +147,11 @@ void geo(triangle vertexOutput IN[3], inout TriangleStream<geometryOutput> strea
     for (int i = 0; i < segments; i++)
     {
         float t = i / (float)segments;
-        float3 at = root + float3(0, height * t, 0) + lean * pow(t, _BladeCurve) - float3(0, drop * t * t, 0);
+        float3 at = root + Arc(t, height, bend, forward) + lean * pow(t, _BladeCurve) - float3(0, drop * t * t, 0);
         float wide = width * (1 - t * t);
         float3 c = lerp(color, ground, frost * lerp(0.4, 1, smoothstep(0, 0.8, t)));
         Emit(stream, at - side * wide * 0.5, float2(0, wide), t, c, light);
         Emit(stream, at + side * wide * 0.5, float2(wide, 0), t, c, light);
     }
-    Emit(stream, root + float3(0, height - drop, 0) + lean, 0, 1, lerp(color, ground, frost), light);
+    Emit(stream, root + Arc(1, height, bend, forward) + lean - float3(0, drop, 0), 0, 1, lerp(color, ground, frost), light);
 }
