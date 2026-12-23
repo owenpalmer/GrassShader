@@ -37,6 +37,8 @@ and every Unity terrain with one of them as a painted layer.
   the Lookout, Berk's docks and farm, some race tracks; and a terrain layer in New Berk, Vanaheim, Deathsong, the Auction
   Island and the Berk farm.
 - `BerkNewGrass01`: New Berk's models (33 grounds). It has two path masks of its own that work like Old Berk's.
+- `SnogSnowRock`, Snoggletog's snow (the public server's December maps, `server/asset-sets/`; the Seasons mod switches):
+  green blades with frost on them, with the Snowy grass settings.
 - Each island's own: Vanaheim, Zippleback, Hobblegrunt, Mudraker, Tradewind, the Wilderness, Dragon's Edge, the opening
   island (FTUE), and the Thawfest and Dreadfall farms; a few race tracks, stunt maps and mazes (not tried yet).
 
@@ -87,9 +89,12 @@ a property on the renderer, taken off again).
 
 ## Settings
 
-Density (blades per square metre), height, thickness, draw distance, wind, and whether the ground shows its own grass
-image (off: plain green in the image's average colour; the mask still decides where blades grow), and grass on farm plots
-(off: the farm's grid, its `...BuildArea`, stays bare; the rest of the farm keeps its grass). The mod's switch turns it
+Two sections. **Green grass**: density (blades per square metre), height, thickness, draw distance, wind, whether the
+ground shows its own grass image (off: plain green in the image's average colour; the mask still decides where blades
+grow), and grass on farm plots (off: the farm's grid, its `...BuildArea`, stays bare; the rest of the farm keeps its
+grass). **Snowy grass** (Snoggletog's snow, `Grass.Snow`): its own density, height, thickness, draw distance and wind,
+frost (how white the blades are, most at the tips) and bare snow between tufts (0: grass all over; higher: clumps). The
+settings that used to be in `[Grass]` carry over to Green grass. The mod's switch turns it
 all off and on. The eye in the popup's corner hides the windows' backgrounds, to watch the grass change.
 
 Far blades are never thinner than about a pixel, so a low thickness only shows close by.

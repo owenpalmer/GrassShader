@@ -42,6 +42,13 @@ Shader "GrassShader/Geometry Grass"
         _Foot ("Brightness at the ground", Range(0, 1)) = 0.5
         _Patches ("Light and dark patches", Range(0, 1)) = 0.3
         _Dry ("Dry tufts", Range(0, 1)) = 0.08
+        _Tint ("Blade colour in place of the ground's (alpha: how much)", Color) = (0, 0, 0, 0)
+        _Frost ("Frost on the blades", Range(0, 1)) = 0
+        _FrostColor ("Frost colour (alpha 0: the ground's)", Color) = (1, 1, 1, 0)
+        _Clumps ("Bare ground between clumps (coarse noise under this)", Range(0, 1)) = 0
+        _ClumpMargin ("Coarse noise's rise inside a patch", Float) = 0.08
+        _HeightShare ("Height (share of the setting)", Float) = 1
+        _DensityShare ("Density (share of the setting)", Float) = 1
     }
 
     SubShader

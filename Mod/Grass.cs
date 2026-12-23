@@ -35,6 +35,8 @@ public static partial class Grass
         "BerkNewGrass", "VanaheimGrassA", "ZipplebackIslandGrass", "HobblegruntIslandGrass", "MudrakerGrass",
         "TradewindIslandGrassTex", "WildernessGrass", "DEGrass", "FTUEGrass", "FarmDFGrassDead", "FarmDFGrassDeadEdge",
         "Track01Grass", "RaceTrack19Grass", "ThawfestTrackGrass", "STZGrass", "MazeBorkGrass", "SMGrass",
+        // Snoggletog's snow (the public server's December maps, server/asset-sets): dry grass through the snow
+        "SnogSnowRock",
     };
     /// <summary>Grass that should look like its ground rather than fresh (Dreadfall's dead grass): brightness, dry blades,
     /// light and dark patches, in place of the shader's.</summary>
@@ -46,6 +48,12 @@ public static partial class Grass
         ["TradewindIslandGrassDeadTex"] = (1.1f, 0.5f, 0.4f),
         ["BerkFarmDeadGrass"] = (1.1f, 0.5f, 0.4f),
         ["STArenaTerrainDeadGrass"] = (1.1f, 0.5f, 0.4f),
+    };
+    /// <summary>Grass in snow: green blades (the ground is white) and the frost's colour on them. Its size, frost and clumps
+    /// are the Snowy grass settings.</summary>
+    private static readonly Dictionary<string, (Color Tint, Color FrostColor)> Snow = new()
+    {
+        ["SnogSnowRock"] = (new Color(0.2f, 0.42f, 0.17f, 1), new Color(1.2f, 1.28f, 1.42f, 1)),
     };
     private const float Ahead = 12f;            // metres further than they're drawn that cubes are made
     private const float KeepFor = 20f;          // seconds a cube stays after it was last near
@@ -68,6 +76,7 @@ public static partial class Grass
         internal Bounds Bounds;
         internal Tuft[] Tufts;
         internal MaterialPropertyBlock Before;   // the ground's own properties, while its image is off
+        internal bool Snowy;            // grass in snow: the Snowy grass settings
 
         internal bool Gone => Terrain is null ? Ground == null : Terrain == null;
         internal GameObject Object => Terrain is null ? Ground.gameObject : Terrain.gameObject;
@@ -259,6 +268,13 @@ public static partial class Grass
             m.SetFloat("_Dry", look.Dry);
             m.SetFloat("_Patches", look.Patches);
         }
+        bool snowy = Snow.TryGetValue(ground.GetTexture(image).name, out var snow);
+        if (snowy)
+        {
+            m.SetColor("_Tint", snow.Tint);
+            m.SetColor("_FrostColor", snow.FrostColor);
+            m.SetFloat("_Dry", 0);
+        }
         m.SetTextureScale("_GroundTexture", ground.GetTextureScale(image));
         m.SetTextureOffset("_GroundTexture", ground.GetTextureOffset(image));
         m.SetTexture("_GrassMask", mask != null ? mask : Texture2D.blackTexture);   // black: all grass
@@ -269,7 +285,7 @@ public static partial class Grass
             m.SetVector("_MaskRamp", new Vector4(1 - ramp.x, 1 - ramp.y));
         }
         Lit(m, r.lightmapIndex, r.lightmapScaleOffset);
-        var f = new Field { Ground = r, Slot = slot, Image = image, Shape = shape, Material = m, Bounds = r.bounds, ToWorld = r.transform.localToWorldMatrix };
+        var f = new Field { Snowy = snowy, Ground = r, Slot = slot, Image = image, Shape = shape, Material = m, Bounds = r.bounds, ToWorld = r.transform.localToWorldMatrix };
         f.Patches = new Patches(shape, slot, f.ToWorld, m.GetFloat("_MinUp"));
         f.Tufts = f.Patches.Cubes.Keys.Select(c => new Tuft { Cube = c, Bounds = Patches.Around(c) }).ToArray();
         Apply(f);
@@ -294,7 +310,7 @@ public static partial class Grass
     public static string Prepare(Vector3 eye)
     {
         int made = 0;
-        float near = Settings.DrawDistance.Value + Settings.Reach;
+        float near = Settings.Farthest;
         foreach (Field f in fields)
             foreach (Tuft t in f.Tufts)
                 if (t.Mesh == null && !t.Empty && Within(t.Bounds, eye, near)) { Make(f, t); made++; }
@@ -304,8 +320,8 @@ public static partial class Grass
     /// <summary>The settings, into a field's grass and its ground.</summary>
     private static void Apply(Field f)
     {
-        Settings.Push(f.Material);
-        ShowImage(f, Settings.GroundImage.Value);
+        Settings.Push(f.Material, f.Snowy);
+        ShowImage(f, Settings.GroundImage.Value || f.Snowy);
     }
 
     /// <summary>
@@ -404,7 +420,7 @@ public static partial class Grass
         }
         // DrawMesh from here lasts for this one render of the camera
         Vector3 eye = cam.transform.position;
-        float far = Settings.DrawDistance.Value + Settings.Reach;
+        float far = Settings.Farthest;
         foreach (Field f in fields)
         {
             // the game sets the terrain's billboards again after a zone loads and when the quality changes (GameDataConfig)
